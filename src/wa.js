@@ -155,6 +155,22 @@
     } catch (e) {
       activeChat = "error: " + e.message;
     }
+    let gatingExports = null;
+    try {
+      const G = ns("WAWebSoundStickerGating");
+      if (G) {
+        gatingExports = {};
+        for (const k of Object.keys(G)) {
+          if (typeof G[k] === "function") {
+            try {
+              gatingExports[k] = G[k]();
+            } catch (e) {
+              gatingExports[k] = "[fn]";
+            }
+          }
+        }
+      }
+    } catch (e) {}
     const d = {
       extension: WAAS.NAME + " v" + WAAS.VERSION,
       waVersion: waVersion(),
@@ -166,6 +182,7 @@
       modules: mods,
       originalAbProps: W._abOriginal || abValues(),
       currentAbProps: abValues(),
+      gatingExports,
       browser: caps,
       activeChat,
       gatingForced: !!W._forced,
@@ -257,7 +274,8 @@
       }
     };
 
-    if (gRefs.length && !ok()) {
+    // Always scan WAWebSoundStickerGating exports and patch any sound sticker gate still returning false.
+    if (gRefs.length) {
       let patchedAny = false;
       for (const ref of gRefs) {
         const names = new Set([
@@ -267,13 +285,20 @@
         ]);
         try {
           for (const k of Object.keys(ref)) {
-            if (/soundsticker.*enabled/i.test(k) && !/channel/i.test(k) && typeof ref[k] === "function") {
+            if (/sound.?sticker.*(enabled|play|consum|creat)/i.test(k) && !/channel/i.test(k) && typeof ref[k] === "function") {
               names.add(k);
             }
           }
         } catch (e) {}
         for (const fnName of names) {
-          if (fnName in ref && safePatch(ref, fnName, () => true)) patchedAny = true;
+          if (typeof ref[fnName] !== "function") continue;
+          let cur = false;
+          try {
+            cur = ref[fnName]() === true;
+          } catch (e) {
+            cur = false;
+          }
+          if (!cur && safePatch(ref, fnName, () => true)) patchedAny = true;
         }
       }
       if (patchedAny) method = method ? method + "+WAWebSoundStickerGating" : "WAWebSoundStickerGating";
@@ -419,7 +444,7 @@
     }
   }
 
-  W.uploadAudio = async function (oggBlob, seconds, chat) {
+  W.uploadAudio = async function (oggBlob, seconds, chat, signal) {
     const MT = ns("WAWebMmsMediaTypes").MEDIA_TYPES;
     let uploadOrigin = 1;
     try {
@@ -430,7 +455,7 @@
     const makeParams = (attempt) => ({
       blob: oggBlob,
       type: MT.AUDIO,
-      signal: new AbortController().signal,
+      signal: signal || new AbortController().signal,
       uploadQpl: noopQpl,
       uploadOrigin,
       fileOrigin: undefined,
@@ -444,8 +469,10 @@
     try {
       uploaded = await doUpload(makeParams(0));
     } catch (firstErr) {
+      if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
       log("warn", "upload:retrying", firstErr);
       await new Promise((r) => setTimeout(r, 800));
+      if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
       uploaded = await doUpload(makeParams(1));
     }
 
@@ -568,8 +595,7 @@
     log("info", "forward:dialog-opened", null);
   };
 
-  // Full publish pipeline: upload audio, send sticker to target chat, and optionally open native Forward modal.
-  W.publish = async function ({ webp, ogg, info }, { target = "self", openForward = true, onProgress } = {}) {
+  W.publish = async function ({ webp, ogg, info }, { target = "self", openForward = true, onProgress, signal } = {}) {
     if (!isReady()) {
       throw new Error("WhatsApp Web is not ready yet. Make sure you are signed in and chats have finished loading.");
     }
@@ -578,23 +604,25 @@
     if (!W.forceSoundStickers()) {
       log("warn", "publish:gating-warning", "Could not enable local sound sticker flags; WhatsApp may strip audio.");
     }
-    prog("Locating target chat…");
+    prog("Locating chat…");
     const chat = target === "active" ? W.getActiveChat() : await W.getSelfChat();
     if (!chat) {
       throw new Error(
         target === "active"
-          ? "No chat is currently open. Open a chat first, or choose 'Save to My Chat (You)'."
+          ? "No chat is open. Open a chat first, or send to My Chat (You)."
           : "Could not find your personal chat (You)."
       );
     }
-    prog("Uploading encrypted audio…");
-    const stickerAudio = await W.uploadAudio(ogg, info.audioSeconds, chat);
-    prog("Sending audio sticker…");
+    if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
+    prog("Uploading audio…");
+    const stickerAudio = await W.uploadAudio(ogg, info.audioSeconds, chat, signal);
+    if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
+    prog("Sending sticker…");
     const msg = await W.sendSticker(chat, webp, info, stickerAudio);
     if (openForward) {
-      prog("Waiting for server confirmation…");
+      prog("Waiting for confirmation…");
       await W.waitForAck(msg);
-      prog("Opening Forward dialog…");
+      prog("Opening Forward…");
       await W.openForward(msg);
     }
     const chatTitle = String(chat.formattedTitle || chat.name || (target === "self" ? "My Chat (You)" : "Active Chat")).trim();
