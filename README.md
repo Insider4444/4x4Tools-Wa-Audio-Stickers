@@ -13,6 +13,7 @@
 - **Video:** Trim any video clip with its original sound into an animated WebP + Opus audio sticker.
 - **Image + Audio:** Pair a static image (or `Ctrl+V` pasted screenshot) with any trimmed audio file or video soundtrack.
 - **GIF / Mix:** Pair a GIF, animated WebP, APNG, or muted video with custom audio, with options to keep independent lengths, loop, freeze the last frame, or match visual speed to the audio.
+- **Packs & Sharing:** Create local audio sticker packs (up to 30 stickers per pack), preview and send individual stickers or **Send All** directly to a WhatsApp chat so everyone receives playable audio stickers, and export/import portable `.4x4pack.zip` archives to share entire packs with other users.
 
 ## Controls & Workflow
 
@@ -43,7 +44,8 @@ A WhatsApp audio sticker message links two separate media payloads:
 ### Architecture
 
 - **`src/convert.js`:** Probes video (including `Infinity`-duration WebM streams and non-zero start timestamps), decodes animations with `ImageDecoder`, renders frames on `OffscreenCanvas`, merges perceptually identical adjacent frames, estimates WebP sizes from 16 golden-ratio samples, builds compliant `VP8X`/`ANIM`/`ANMF` (`≥ 10 ms` per frame) + `EXIF` WebP files, extracts mono 48 kHz PCM via `OfflineAudioContext` (with a silent `MediaElementSource` + `MediaRecorder` fallback for unsupported video containers), encodes Opus via WebCodecs `AudioEncoder`, and writes RFC 3533 / RFC 7845 Ogg pages verified with `decodeAudioData`.
-- **`src/wa.js` & `src/main.js`:** Runs in the `MAIN` world on `web.whatsapp.com`, activates local sound sticker creation/consumption/playback flags, uploads encrypted audio via WhatsApp's internal upload manager (with `AbortSignal` cancellation and retry), sends via `MediaPrep`, and invokes `ForwardMessageFlowLoadable`.
+- **`src/packs.js`:** Persists audio sticker packs (`.webp` + `.ogg` blobs and metadata) in IndexedDB, keeps `sticker-pack-id` EXIF metadata consistent across pack members, and includes a zero-dependency PKZIP writer/reader (`STORE` & `DEFLATE`) for exporting and importing `.4x4pack.zip` bundles (with `pack.json`, `tray.png`, and `stickers/*.webp` + `*.ogg`).
+- **`src/wa.js` & `src/main.js`:** Runs in the `MAIN` world on `web.whatsapp.com`, activates local sound sticker creation/consumption/playback flags, uploads encrypted audio via WhatsApp's internal upload manager (with `AbortSignal` cancellation and retry), sends single stickers or entire packs sequentially via `MediaPrep`, and invokes `ForwardMessageFlowLoadable`.
 - **`src/ui.js`:** Mounts a self-contained Shadow DOM modal using `createElement` / `createElementNS` only (zero `innerHTML`, fully compatible with WhatsApp Web's strict Trusted Types policy).
 - **`src/bridge.js`, `background.js`, `logs.html`, `logs.js`:** Manifest V3 service worker with session-persisted tab open state, isolated-world storage bridge, and a local log viewer that masks phone numbers and group IDs (`…XXX`).
 

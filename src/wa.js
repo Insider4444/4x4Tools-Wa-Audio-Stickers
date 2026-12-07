@@ -628,4 +628,47 @@
     const chatTitle = String(chat.formattedTitle || chat.name || (target === "self" ? "My Chat (You)" : "Active Chat")).trim();
     return { chat, msg, chatTitle };
   };
+
+  // Send every audio sticker in a pack sequentially to one chat so all recipients get playable audio stickers.
+  W.publishPack = async function (pack, stickers, { target = "active", onProgress, signal } = {}) {
+    if (!isReady()) {
+      throw new Error("WhatsApp Web is not ready yet. Make sure you are signed in and chats have finished loading.");
+    }
+    if (!stickers || !stickers.length) throw new Error("This pack has no stickers to send.");
+    const prog = onProgress || (() => {});
+    W.hookWALogger();
+    if (!W.forceSoundStickers()) {
+      log("warn", "publish-pack:gating-warning", "Could not enable local sound sticker flags; WhatsApp may strip audio.");
+    }
+    prog("Locating chat…", 0.02);
+    const chat = target === "active" ? W.getActiveChat() : await W.getSelfChat();
+    if (!chat) {
+      throw new Error(
+        target === "active"
+          ? "No chat is open. Open a chat first, or send to My Chat (You)."
+          : "Could not find your personal chat (You)."
+      );
+    }
+    const chatTitle = String(chat.formattedTitle || chat.name || (target === "self" ? "My Chat (You)" : "Active Chat")).trim();
+    const total = stickers.length;
+    let sent = 0;
+    for (let i = 0; i < total; i++) {
+      if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
+      const st = stickers[i];
+      const label = st.name || `Sticker ${i + 1}`;
+      prog(`Sending ${i + 1}/${total}: ${label}…`, i / total);
+      const prepared = await WAAS.packs.prepareStickerForSend(pack, st);
+      const stickerAudio = await W.uploadAudio(prepared.ogg, prepared.info.audioSeconds, chat, signal);
+      if (signal && signal.aborted) throw new DOMException("Canceled by user", "AbortError");
+      const msg = await W.sendSticker(chat, prepared.webp, prepared.info, stickerAudio);
+      await W.waitForAck(msg, 15000);
+      sent++;
+      prog(`Sent ${sent}/${total}`, sent / total);
+      if (i < total - 1) {
+        await new Promise((r) => setTimeout(r, 450));
+      }
+    }
+    log("info", "publish-pack:done", { pack: pack.name, sent, total, chat: describeChat(chat) });
+    return { chat, chatTitle, sent, total };
+  };
 })();

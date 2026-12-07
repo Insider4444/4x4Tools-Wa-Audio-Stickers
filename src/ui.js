@@ -114,13 +114,17 @@
   /* Tabs */
   .tabs-wrap { padding: 8px 16px; border-bottom: 1px solid var(--line); flex: none; }
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     background: var(--surface); padding: 3px; border-radius: 9px; border: 1px solid var(--line);
   }
   .tabs button {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     border: none; background: transparent; color: var(--muted);
-    padding: 6px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 650;
+    padding: 6px 6px; border-radius: 7px; font-size: 12px; font-weight: 650;
+  }
+  .tab-cnt {
+    font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
   }
   .tabs button:hover:not(:disabled) { color: var(--fg); }
   .tabs button.on { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
@@ -412,8 +416,48 @@
   .logbox .e { color: var(--err); }
   .logbox .w { color: var(--warn); }
 
+  /* Packs */
+  .pack-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .pack-bar select { flex: 1; min-width: 150px; }
+  .pack-list { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+  .pack-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 10px 5px 6px; border-radius: 9px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--fg);
+    font-size: 12px; font-weight: 650;
+  }
+  .pack-pill:hover { border-color: var(--accent); }
+  .pack-pill.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .pack-pill img { width: 24px; height: 24px; border-radius: 5px; object-fit: contain; background: var(--bubble-bg); }
+  .pack-pill .pcnt { font-size: 11px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pack-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pack-title { font-size: 14px; font-weight: 700; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 8px; margin-top: 10px; }
+  .pk-card {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .pk-thumb {
+    width: 100%; aspect-ratio: 1; border-radius: 8px;
+    background: var(--bubble-bg); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; overflow: hidden;
+  }
+  .pk-thumb img { width: 88%; height: 88%; object-fit: contain; display: block; }
+  .pk-thumb .wa-sound-badge { right: 6px; bottom: 6px; width: 22px; height: 22px; }
+  .pk-thumb.playing .wa-sound-badge { background: var(--accent); }
+  .pk-name { font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pk-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pk-acts { display: flex; gap: 4px; }
+  .pk-acts button { flex: 1; padding: 3px 5px; font-size: 11px; }
+  .pk-acts button.del { flex: none; width: 26px; color: var(--muted); }
+  .pk-acts button.del:hover { color: var(--err); border-color: var(--err); }
+  .danger { color: var(--err); }
+  .danger:hover:not(:disabled) { border-color: var(--err); background: var(--err-bg); }
+  .empty-box { text-align: center; padding: 24px 14px; color: var(--muted); font-size: 12.5px; }
+
   @media (max-width: 580px) {
-    .meta-grid, .meters, .tabs { grid-template-columns: 1fr; }
+    .meta-grid, .meters { grid-template-columns: 1fr; }
+    .tabs { grid-template-columns: repeat(2, 1fr); }
   }
   `;
 
@@ -492,6 +536,13 @@
       svgEl("svg", { width: sz, height: sz, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" },
         svgEl("path", { d: "M12 4v12m0 0-4-4m4 4 4-4" }),
         svgEl("path", { d: "M4 18h16" })
+      ),
+    pack: (sz = 14) =>
+      svgEl("svg", { width: sz, height: sz, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" },
+        svgEl("rect", { x: 3, y: 3, width: 8, height: 8, rx: 1.5 }),
+        svgEl("rect", { x: 13, y: 3, width: 8, height: 8, rx: 1.5 }),
+        svgEl("rect", { x: 3, y: 13, width: 8, height: 8, rx: 1.5 }),
+        svgEl("rect", { x: 13, y: 13, width: 8, height: 8, rx: 1.5 })
       ),
   };
 
@@ -575,7 +626,11 @@
     const root = host.attachShadow({ mode: "open" });
     attachStyles(root);
 
-    const G = { busy: false, abort: null, forms: [], active: 0, refreshTabs: () => {}, toastTimer: null, showToast: () => {}, switchToTab: () => {} };
+    const G = {
+      busy: false, abort: null, forms: [], active: 0, packsCache: [],
+      refreshTabs: () => {}, refreshPacks: async () => {},
+      toastTimer: null, showToast: () => {}, switchToTab: () => {}, importPackFile: async () => {},
+    };
     const setBusy = (b) => { G.busy = b; G.forms.forEach((f) => f.refresh()); G.refreshTabs(); };
     const run = async (name, fn) => {
       const ac = new AbortController();
@@ -602,7 +657,11 @@
         h("div", { class: "row tight", style: "margin:0" }, replaceBtn, clearBtn)
       );
 
-      const triggerPick = (f) => { if (f && !G.busy) onFile(f); };
+      const triggerPick = (f) => {
+        if (!f || G.busy) return;
+        if (WAAS.packs && WAAS.packs.isPackFile(f)) { G.importPackFile(f); return; }
+        onFile(f);
+      };
       drop.addEventListener("click", () => { if (!G.busy) input.click(); });
       drop.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !G.busy) { ev.preventDefault(); input.click(); } });
       for (const target of [drop, card]) {
@@ -1374,6 +1433,61 @@
       const fwdLastBtn = h("button", { class: "sec", textContent: "Forward…", style: "display:none" });
       const dlBtn = h("button", { class: "sec" }, ICONS.download(13), h("span", null, "Download"));
 
+      // Save to Pack bar
+      const packSel = h("select");
+      const addPackBtn = h("button", { class: "sec", textContent: "+ Add to Pack" });
+      const syncPackOptions = () => {
+        const prev = packSel.value || store.get("waas-last-pack", "");
+        packSel.textContent = "";
+        for (const p of G.packsCache) {
+          packSel.append(h("option", { value: p.id, textContent: `${p.name} (${p.count}/${WAAS.packs ? WAAS.packs.MAX_PACK_STICKERS : 30})` }));
+        }
+        packSel.append(h("option", { value: "__new__", textContent: "+ New pack (from Pack Name above)" }));
+        if (prev && G.packsCache.some((p) => p.id === prev)) packSel.value = prev;
+        else if (G.packsCache.length) packSel.value = G.packsCache[0].id;
+        else packSel.value = "__new__";
+      };
+      packSel.addEventListener("change", () => {
+        if (packSel.value && packSel.value !== "__new__") {
+          store.set("waas-last-pack", packSel.value);
+          const found = G.packsCache.find((p) => p.id === packSel.value);
+          if (found) {
+            packInput.value = found.name;
+            authorInput.value = found.author || "";
+            saveMeta();
+          }
+        }
+      });
+
+      addPackBtn.addEventListener("click", async () => {
+        if (!c.result || !WAAS.packs) return;
+        try {
+          let targetId = packSel.value;
+          if (!targetId || targetId === "__new__") {
+            const pName = packInput.value.trim();
+            if (!pName) {
+              setStatus("Enter a Pack Name above to create a new pack.", null, "err");
+              packInput.focus();
+              return;
+            }
+            const created = await WAAS.packs.create({ name: pName, author: authorInput.value.trim() });
+            targetId = created.id;
+            store.set("waas-last-pack", targetId);
+          }
+          const { sticker, count } = await WAAS.packs.addSticker(targetId, {
+            webp: c.result.webp,
+            ogg: c.result.ogg,
+            info: { ...c.result.info, emojis: WAAS.parseEmojis(emojiInput.value) },
+            name: getBase(),
+          });
+          await G.refreshPacks(targetId);
+          setStatus(`Saved "${sticker.name}" to ${sticker.info.packName} (${count}).`, 1, "ok");
+          G.showToast(`Added to ${sticker.info.packName} (${count})`);
+        } catch (e) {
+          setStatus("Could not save to pack: " + e.message, null, "err");
+        }
+      });
+
       const staleNote = h("div", { class: "stale", style: "display:none;margin-top:6px" }, "Settings changed. Click Update Sticker to apply.");
       const previewCard = h("div", { class: "preview-card" },
         waStage,
@@ -1383,7 +1497,8 @@
         staleNote, previewCard,
         h("div", { class: "send-box" },
           chatPill,
-          h("div", { class: "row tight", style: "margin:0" }, tgtSeg, fwdToggle, h("span", { class: "grow" }), dlBtn, fwdLastBtn, sendBtn)
+          h("div", { class: "row tight", style: "margin:0" }, tgtSeg, fwdToggle, h("span", { class: "grow" }), dlBtn, fwdLastBtn, sendBtn),
+          h("div", { class: "pack-bar" }, packSel, addPackBtn)
         )
       );
 
@@ -1558,7 +1673,7 @@
         ],
         onSentAndForward: () => {},
         onUpdate: () => {},
-        setStatus, clear, stopPreview, loadMeta, refreshChatTarget,
+        setStatus, clear, stopPreview, loadMeta, refreshChatTarget, syncPackOptions,
         get hasResult() { return !!c.result; },
         refresh() {
           const stale = !!c.result && c.key !== fmt.fullKey();
@@ -1572,6 +1687,8 @@
           sendBtn.disabled = G.busy || !c.result;
           fwdLastBtn.disabled = G.busy || !c.lastMsg;
           dlBtn.disabled = G.busy || !c.result;
+          addPackBtn.disabled = G.busy || !c.result;
+          packSel.disabled = G.busy;
           cancelBtn.style.display = G.busy && api.isActive() ? "" : "none";
           refreshChatTarget();
         },
@@ -1909,11 +2026,353 @@
       return form;
     }
 
+    // ------------------------------------------------------------ Tab 4: Packs
+    function packsView() {
+      let selectedId = store.get("waas-last-pack", null);
+      let currentPack = null;
+      let currentStickers = [];
+      let urls = [];
+      let sendTarget = store.get("waas-target", "active");
+      let confirmDel = false;
+
+      // Synced audio playback inside grid (one sticker plays at a time)
+      let activeNode = null, activeAudioEl = null, activeThumb = null;
+      const stopGridAudio = () => {
+        if (activeNode) { try { activeNode.onended = null; activeNode.stop(); activeNode.disconnect(); } catch (e) {} activeNode = null; }
+        if (activeAudioEl) {
+          try { activeAudioEl.pause(); } catch (e) {}
+          if (activeAudioEl.src && activeAudioEl.src.startsWith("blob:")) URL.revokeObjectURL(activeAudioEl.src);
+          activeAudioEl = null;
+        }
+        if (activeThumb) { activeThumb.classList.remove("playing"); activeThumb = null; }
+      };
+      const playGridSticker = async (st, thumbEl, imgEl) => {
+        const same = activeThumb === thumbEl;
+        stopGridAudio();
+        if (same) return;
+        const u = imgEl.src; imgEl.src = ""; imgEl.src = u;
+        activeThumb = thumbEl;
+        thumbEl.classList.add("playing");
+        try {
+          const ctx = getAudioCtx();
+          if (ctx) {
+            if (ctx.state === "suspended") await ctx.resume();
+            const buf = await ctx.decodeAudioData((await st.ogg.arrayBuffer()).slice(0));
+            if (activeThumb !== thumbEl) return;
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            activeNode = src;
+            src.onended = () => { if (activeNode === src) stopGridAudio(); };
+            src.start(0);
+            return;
+          }
+        } catch (e) {}
+        if (activeThumb !== thumbEl) return;
+        const a = new Audio(URL.createObjectURL(st.ogg));
+        activeAudioEl = a;
+        a.onended = stopGridAudio;
+        a.play().catch(stopGridAudio);
+      };
+
+      const revokeUrls = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; };
+
+      // Pack Manager top controls
+      const importInput = h("input", { type: "file", accept: ".zip,.4x4pack,.4x4pack.zip,application/zip", style: "display:none" });
+      const newBtn = h("button", { class: "sec", textContent: "+ New Pack" });
+      const importBtn = h("button", { class: "sec", textContent: "Import .zip", onclick: () => importInput.click() });
+      const newNameInp = h("input", { type: "text", maxLength: 80, placeholder: "Pack name", class: "grow" });
+      const newAuthorInp = h("input", { type: "text", maxLength: 80, placeholder: "Author (optional)", style: "width:160px" });
+      const newSaveBtn = h("button", { class: "act", textContent: "Create" });
+      const newCancelBtn = h("button", { class: "sec", textContent: "Cancel" });
+      const newRow = h("div", { class: "row tight", style: "display:none;margin-top:8px" }, newNameInp, newAuthorInp, newSaveBtn, newCancelBtn);
+      const packListEl = h("div", { class: "pack-list" });
+      const emptyPacks = h("div", { class: "empty-box", style: "display:none" }, "No packs yet. Create a pack, import a .4x4pack.zip, or click + Add to Pack after making a sticker.");
+
+      newBtn.addEventListener("click", () => { newRow.style.display = newRow.style.display === "none" ? "" : "none"; if (newRow.style.display === "") newNameInp.focus(); });
+      newCancelBtn.addEventListener("click", () => { newRow.style.display = "none"; newNameInp.value = ""; newAuthorInp.value = ""; });
+      newSaveBtn.addEventListener("click", async () => {
+        const name = newNameInp.value.trim();
+        if (!name) { newNameInp.focus(); return; }
+        try {
+          const p = await WAAS.packs.create({ name, author: newAuthorInp.value.trim() });
+          newRow.style.display = "none"; newNameInp.value = ""; newAuthorInp.value = "";
+          selectedId = p.id; store.set("waas-last-pack", p.id);
+          await G.refreshPacks(p.id);
+          G.showToast(`Created pack "${p.name}"`);
+        } catch (e) { setStatus(e.message, 0, "err"); }
+      });
+      importInput.addEventListener("change", () => {
+        const f = importInput.files && importInput.files[0];
+        importInput.value = "";
+        if (f) G.importPackFile(f);
+      });
+
+      // Selected Pack detail section
+      const titleEl = h("span", { class: "pack-title" });
+      const authorEl = h("span", { class: "muted" });
+      const editBtn = h("button", { class: "sec sm", textContent: "Edit" });
+      const delBtn = h("button", { class: "sec sm danger", textContent: "Delete" });
+      const editNameInp = h("input", { type: "text", maxLength: 80, class: "grow" });
+      const editAuthorInp = h("input", { type: "text", maxLength: 80, style: "width:160px", placeholder: "Author" });
+      const editSaveBtn = h("button", { class: "act", style: "padding:4px 10px", textContent: "Save" });
+      const editCancelBtn = h("button", { class: "sec sm", textContent: "Cancel" });
+      const editRow = h("div", { class: "row tight", style: "display:none;margin-bottom:8px" }, editNameInp, editAuthorInp, editSaveBtn, editCancelBtn);
+
+      editBtn.addEventListener("click", () => {
+        if (!currentPack) return;
+        editNameInp.value = currentPack.name;
+        editAuthorInp.value = currentPack.author || "";
+        editRow.style.display = editRow.style.display === "none" ? "" : "none";
+      });
+      editCancelBtn.addEventListener("click", () => { editRow.style.display = "none"; });
+      editSaveBtn.addEventListener("click", async () => {
+        if (!currentPack) return;
+        try {
+          await WAAS.packs.update(currentPack.id, { name: editNameInp.value.trim(), author: editAuthorInp.value.trim() });
+          editRow.style.display = "none";
+          await G.refreshPacks(currentPack.id);
+          G.showToast("Pack updated");
+        } catch (e) { setStatus(e.message, 0, "err"); }
+      });
+      delBtn.addEventListener("click", async () => {
+        if (!currentPack) return;
+        if (!confirmDel) {
+          confirmDel = true; delBtn.textContent = "Confirm Delete";
+          setTimeout(() => { if (confirmDel) { confirmDel = false; delBtn.textContent = "Delete"; } }, 3500);
+          return;
+        }
+        confirmDel = false; delBtn.textContent = "Delete";
+        const name = currentPack.name;
+        await WAAS.packs.delete(currentPack.id);
+        selectedId = null;
+        await G.refreshPacks();
+        G.showToast(`Deleted "${name}"`);
+      });
+
+      // Share & Send Bar
+      const chatDot = h("span", { class: "dot" });
+      const chatText = h("span");
+      const chatPill = h("div", { class: "chat-pill" }, chatDot, chatText);
+      const tgtActive = h("button", { textContent: "Active Chat", onclick: () => { sendTarget = "active"; store.set("waas-target", sendTarget); refreshTargetUI(); } });
+      const tgtSelf = h("button", { textContent: "My Chat (You)", onclick: () => { sendTarget = "self"; store.set("waas-target", sendTarget); refreshTargetUI(); } });
+      const tgtSeg = h("span", { class: "seg" }, tgtActive, tgtSelf);
+      const sendAllBtn = h("button", { class: "act" }, ICONS.send(13), h("span", null, "Send All"));
+      const exportBtn = h("button", { class: "sec" }, ICONS.download(13), h("span", null, "Export .zip"));
+      const cancelBtn = h("button", { class: "sec", textContent: "Cancel", style: "display:none", onclick: () => { if (G.abort) G.abort.abort(); } });
+      const barIn = h("div");
+      const bar = h("div", { class: "bar", style: "display:none" }, barIn);
+      const status = h("div", { class: "status" });
+      const gridEl = h("div", { class: "pack-grid" });
+      const emptyStickers = h("div", { class: "empty-box", style: "display:none" }, "This pack is empty. Create a sticker on Video, Image + Audio, or GIF / Mix and click + Add to Pack.");
+
+      const setStatus = (txt, frac, kind = "") => {
+        status.textContent = txt || "";
+        status.className = "status" + (kind ? " " + kind : "");
+        bar.style.display = frac != null && frac > 0 && frac < 1 ? "" : "none";
+        if (frac != null) barIn.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+      };
+
+      const refreshTargetUI = () => {
+        tgtActive.classList.toggle("on", sendTarget === "active");
+        tgtSelf.classList.toggle("on", sendTarget === "self");
+        const waOk = WAAS.wa && WAAS.wa.isReady();
+        if (!waOk) { chatDot.style.background = "var(--warn)"; chatText.textContent = "WhatsApp offline (export .zip available)"; return; }
+        const info = WAAS.wa.getActiveChatInfo();
+        if (info) { chatDot.style.background = "var(--ok)"; chatText.textContent = ""; chatText.append("Active chat: ", h("strong", null, info.title)); }
+        else { chatDot.style.background = "var(--warn)"; chatText.textContent = "No active chat open"; }
+      };
+
+      sendAllBtn.addEventListener("click", async () => {
+        if (!currentPack || !currentStickers.length) return;
+        stopGridAudio();
+        try {
+          const res = await run("send-pack", (signal) =>
+            WAAS.wa.publishPack(currentPack, currentStickers, { target: sendTarget, onProgress: (t, f) => setStatus(t, f), signal })
+          );
+          setStatus(`Sent all ${res.sent} stickers to ${res.chatTitle}`, 1, "ok");
+          G.showToast(`Sent "${currentPack.name}" (${res.sent}) to ${res.chatTitle}`);
+        } catch (e) {
+          setStatus(e.name === "AbortError" ? "Canceled." : "Send failed: " + e.message, 0, e.name === "AbortError" ? "" : "err");
+        }
+      });
+
+      exportBtn.addEventListener("click", async () => {
+        if (!currentPack || !currentStickers.length) return;
+        try {
+          setStatus("Packaging .4x4pack.zip…", 0.5);
+          const { blob, filename, count } = await WAAS.packs.exportZip(currentPack.id);
+          download(blob, filename);
+          setStatus(`Exported ${filename} (${count} stickers, ${fmtB(blob.size)})`, 1, "ok");
+          G.showToast(`Exported ${filename}`);
+        } catch (e) {
+          setStatus("Export failed: " + e.message, 0, "err");
+        }
+      });
+
+      const sendOne = async (st, openForward) => {
+        if (!currentPack) return;
+        stopGridAudio();
+        try {
+          const res = await run("send", async (signal) => {
+            const prepared = await WAAS.packs.prepareStickerForSend(currentPack, st);
+            return await WAAS.wa.publish(prepared, { target: sendTarget, openForward, onProgress: (t) => setStatus(t), signal });
+          });
+          if (openForward) { setStatus("Sent. Select chats to forward.", 1, "ok"); close(true); }
+          else { setStatus(`Sent "${st.name}" to ${res.chatTitle}`, 1, "ok"); G.showToast(`Sent to ${res.chatTitle}`); }
+        } catch (e) {
+          setStatus(e.name === "AbortError" ? "Canceled." : "Send failed: " + e.message, 0, e.name === "AbortError" ? "" : "err");
+        }
+      };
+
+      const detailSec = h("section", { style: "display:none" },
+        h("div", { class: "pack-head" },
+          h("div", { class: "row tight", style: "margin:0" }, titleEl, authorEl),
+          h("div", { class: "row tight", style: "margin:0" }, editBtn, delBtn)
+        ),
+        editRow,
+        chatPill,
+        h("div", { class: "row tight", style: "margin-top:6px" }, tgtSeg, h("span", { class: "grow" }), exportBtn, sendAllBtn, cancelBtn),
+        h("div", { class: "muted", style: "font-size:11.5px" }, "Send All delivers every audio sticker directly to the chat. Export .zip to share the pack file."),
+        bar, status, emptyStickers, gridEl
+      );
+
+      const topSec = h("section", null,
+        h("div", { class: "row tight", style: "margin:0;justify-content:space-between" },
+          h("h3", { style: "margin:0" }, "Sticker Packs"),
+          h("div", { class: "row tight", style: "margin:0" }, newBtn, importBtn, importInput)
+        ),
+        newRow, packListEl, emptyPacks
+      );
+
+      const el = h("div", { style: "display:none" }, topSec, detailSec);
+
+      const render = async (preferId) => {
+        stopGridAudio();
+        revokeUrls();
+        if (preferId) selectedId = preferId;
+        const packs = G.packsCache;
+        packListEl.textContent = "";
+        emptyPacks.style.display = packs.length ? "none" : "";
+        if (!packs.length) {
+          currentPack = null; currentStickers = [];
+          detailSec.style.display = "none";
+          return;
+        }
+        if (!selectedId || !packs.some((p) => p.id === selectedId)) selectedId = packs[0].id;
+        store.set("waas-last-pack", selectedId);
+
+        for (const p of packs) {
+          let img = null;
+          if (p.coverWebp) {
+            const u = URL.createObjectURL(p.coverWebp);
+            urls.push(u);
+            img = h("img", { src: u, alt: "" });
+          }
+          packListEl.append(h("button", {
+            class: "pack-pill" + (p.id === selectedId ? " sel" : ""),
+            onclick: () => render(p.id),
+          }, img, h("span", null, p.name), h("span", { class: "pcnt" }, `${p.count}/${WAAS.packs.MAX_PACK_STICKERS}`)));
+        }
+
+        const got = await WAAS.packs.get(selectedId);
+        if (!got) { detailSec.style.display = "none"; return; }
+        currentPack = got.pack;
+        currentStickers = got.stickers;
+        detailSec.style.display = "";
+        confirmDel = false; delBtn.textContent = "Delete"; editRow.style.display = "none";
+        titleEl.textContent = currentPack.name;
+        authorEl.textContent = (currentPack.author ? `by ${currentPack.author} · ` : "") + `${currentStickers.length} sticker${currentStickers.length === 1 ? "" : "s"}`;
+        sendAllBtn.querySelector("span").textContent = `Send All (${currentStickers.length})`;
+        emptyStickers.style.display = currentStickers.length ? "none" : "";
+        gridEl.textContent = "";
+
+        for (const st of currentStickers) {
+          const u = URL.createObjectURL(st.webp);
+          urls.push(u);
+          const img = h("img", { src: u, alt: st.name });
+          const thumb = h("div", { class: "pk-thumb", title: "Click to play audio sticker" }, img, h("div", { class: "wa-sound-badge" }, ICONS.volume(11)));
+          thumb.addEventListener("click", () => playGridSticker(st, thumb, img));
+          const dur = st.info && (st.info.audioDuration || st.info.duration);
+          gridEl.append(h("div", { class: "pk-card" },
+            thumb,
+            h("div", null,
+              h("div", { class: "pk-name", title: st.name }, st.name),
+              h("div", { class: "pk-meta" }, `${dur ? fmtT(dur) + " · " : ""}${fmtB(st.webp.size)}`)
+            ),
+            h("div", { class: "pk-acts" },
+              h("button", { class: "sec", textContent: "Send", onclick: () => sendOne(st, false) }),
+              h("button", { class: "sec", textContent: "Fwd", title: "Send and open Forward", onclick: () => sendOne(st, true) }),
+              h("button", {
+                class: "sec del", textContent: "×", title: "Remove from pack",
+                onclick: async () => { await WAAS.packs.removeSticker(st.id); await G.refreshPacks(currentPack.id); },
+              })
+            )
+          ));
+        }
+        refresh();
+      };
+
+      const refresh = () => {
+        refreshTargetUI();
+        const empty = !currentStickers.length;
+        sendAllBtn.disabled = G.busy || empty;
+        exportBtn.disabled = G.busy || empty;
+        newBtn.disabled = importBtn.disabled = editBtn.disabled = delBtn.disabled = G.busy;
+        gridEl.querySelectorAll(".pk-acts button").forEach((b) => (b.disabled = G.busy));
+        cancelBtn.style.display = G.busy && el.style.display !== "none" ? "" : "none";
+      };
+
+      return {
+        id: "packs", title: "Packs", icon: "pack", el,
+        create: { refreshChatTarget: refreshTargetUI, syncPackOptions: () => {} },
+        stop: stopGridAudio,
+        getTrimmer: () => null,
+        refresh,
+        render,
+        show(on) {
+          el.style.display = on ? "" : "none";
+          if (on) {
+            sendTarget = store.get("waas-target", "active");
+            G.refreshPacks(selectedId).catch(() => {});
+          } else {
+            stopGridAudio();
+          }
+        },
+      };
+    }
+
     // ------------------------------------------------------------ Panel Shell
-    G.forms = [videoForm(), imageForm(), mixForm()];
+    const packsForm = packsView();
+    G.forms = [videoForm(), imageForm(), mixForm(), packsForm];
     const TAB_KEY = "waas-active-tab";
     G.active = Math.max(0, G.forms.findIndex((f) => f.id === store.get(TAB_KEY, "video")));
-    const tabBtns = G.forms.map((f, i) => h("button", { onclick: () => selectTab(i) }, ICONS[f.icon](14), h("span", null, f.title)));
+    const packsBadge = h("span", { class: "tab-cnt", style: "display:none" });
+    const tabBtns = G.forms.map((f, i) =>
+      h("button", { onclick: () => selectTab(i) }, ICONS[f.icon](14), h("span", null, f.title), f.id === "packs" ? packsBadge : null)
+    );
+
+    G.refreshPacks = async (preferId) => {
+      if (!WAAS.packs) return;
+      G.packsCache = await WAAS.packs.list();
+      const total = G.packsCache.reduce((sum, p) => sum + p.count, 0);
+      packsBadge.textContent = String(total);
+      packsBadge.style.display = total > 0 ? "" : "none";
+      G.forms.forEach((f) => { if (f.create && f.create.syncPackOptions) f.create.syncPackOptions(); });
+      if (packsForm.el.style.display !== "none" || preferId) await packsForm.render(preferId);
+    };
+
+    G.importPackFile = async (f) => {
+      if (!WAAS.packs || G.busy) return;
+      try {
+        const res = await run("import-pack", () => WAAS.packs.importZip(f));
+        await G.refreshPacks(res.pack.id);
+        G.switchToTab("packs");
+        G.showToast(`Imported "${res.pack.name}" (${res.count} stickers)`);
+      } catch (e) {
+        G.showToast("Import failed: " + e.message);
+      }
+    };
 
     function selectTab(i) {
       if (G.busy || i < 0 || i >= G.forms.length) return;
@@ -1987,8 +2446,10 @@
       ev.preventDefault(); dragDepth = 0; panel.classList.remove("drop-active");
       const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
       if (!f || G.busy) return;
+      if (WAAS.packs && WAAS.packs.isPackFile(f)) { G.importPackFile(f); return; }
       const cur = G.forms[G.active];
-      if (cur.id === "video") cur.loadVideoFile(f);
+      if (cur.id === "packs") { G.switchToTab("video"); G.forms[0].loadVideoFile(f); }
+      else if (cur.id === "video") cur.loadVideoFile(f);
       else if (cur.id === "image") (WAAS.isAudioFile(f) ? cur.loadAudioFile(f) : cur.loadImageFile(f));
       else (WAAS.isAudioFile(f) ? cur.loadAudioFile(f) : cur.loadVisualFile(f));
     });
@@ -2007,7 +2468,7 @@
     if (WAAS.onLog) WAAS.onLog(showEntry);
 
     const isOpen = () => overlay.style.display !== "none";
-    const open = () => { applyTheme(); overlay.style.display = ""; G.forms[G.active].show(true); G.forms[G.active].refresh(); log("info", "ui:open", null); };
+    const open = () => { applyTheme(); overlay.style.display = ""; G.refreshPacks().catch(() => {}); G.forms[G.active].show(true); G.forms[G.active].refresh(); log("info", "ui:open", null); };
     function close(force) { if (G.busy && force !== true) return; G.forms.forEach((f) => f.stop()); overlay.style.display = "none"; }
     const toggle = () => (isOpen() ? close() : open());
 
@@ -2046,6 +2507,7 @@
 
     applyTheme();
     selectTab(G.active);
+    G.refreshPacks().catch(() => {});
     log("info", "ui:mounted", null);
     window.postMessage({ __waas: "uiReady" }, location.origin);
   }

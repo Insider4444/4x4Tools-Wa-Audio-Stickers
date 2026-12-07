@@ -4,7 +4,7 @@
   if (WAAS.log) return;
 
   WAAS.NAME = "4x4Tools-Wa-Audio-Stickers";
-  WAAS.VERSION = "1.1.0";
+  WAAS.VERSION = "1.2.0";
   WAAS.sessionId = Math.random().toString(36).slice(2, 10);
   WAAS.entries = [];
   WAAS.activeRun = null;
