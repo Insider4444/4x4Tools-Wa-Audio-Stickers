@@ -10,7 +10,7 @@
 
 ## What It Does
 
-- **Video:** Trim any video clip with its original sound into an animated WebP + Opus audio sticker.
+- **Video & Load from X:** Trim any local video clip with its original sound, or paste an X (Twitter) post link (`x.com`, `twitter.com`, `fxtwitter.com`, `fixupx.com`, `vxtwitter.com`, `fixvx.com`) via the **Load from X** box or `Ctrl+V` to import the video directly into the crop & trim stage.
 - **Image + Audio:** Pair a static image (or `Ctrl+V` pasted screenshot) with any trimmed audio file or video soundtrack.
 - **GIF / Mix:** Pair a GIF, animated WebP, APNG, or muted video with custom audio, with options to keep independent lengths, loop, freeze the last frame, or match visual speed to the audio.
 - **Packs & Sharing:** Create local audio sticker packs (up to 30 stickers per pack), preview and send individual stickers or **Send All** directly to a WhatsApp chat so everyone receives playable audio stickers, and export/import portable `.4x4pack.zip` archives to share entire packs with other users.
@@ -51,7 +51,8 @@ A WhatsApp audio sticker message links two separate media payloads:
 - **`src/packs.js`:** Persists audio sticker packs (`.webp` + `.ogg` blobs and metadata) in IndexedDB, keeps `sticker-pack-id` EXIF metadata consistent across pack members, and includes a zero-dependency PKZIP writer/reader (`STORE` & `DEFLATE`) for exporting and importing `.4x4pack.zip` bundles (with `pack.json`, `tray.png`, and `stickers/*.webp` + `*.ogg`).
 - **`src/wa.js` & `src/main.js`:** Runs in the `MAIN` world on `web.whatsapp.com`, activates local sound sticker creation/consumption/playback flags, uploads encrypted audio via WhatsApp's internal upload manager (with `AbortSignal` cancellation and retry), sends single stickers or entire packs sequentially via `MediaPrep`, and invokes `ForwardMessageFlowLoadable`.
 - **`src/ui.js`:** Mounts a self-contained Shadow DOM modal using `createElement` / `createElementNS` only (zero `innerHTML`, fully compatible with WhatsApp Web's strict Trusted Types policy).
-- **`src/bridge.js`, `background.js`, `logs.html`, `logs.js`:** Manifest V3 service worker with session-persisted tab open state, isolated-world storage bridge, and a local log viewer that masks phone numbers and group IDs (`…XXX`).
+- **`src/xlink.js` & `background.js`:** Handles optional X (Twitter) link imports via the MV3 service worker (since WhatsApp Web's CSP blocks direct page fetches), looking up post metadata on `cdn.syndication.twimg.com` (falling back to `api.fxtwitter.com`) and streaming MP4s from `video.twimg.com` with `credentials: "omit"`, `referrerPolicy: "no-referrer"`, redirect host checks, a 40 MB cap, and active cancellation.
+- **`src/bridge.js`, `background.js`, `logs.html`, `logs.js`:** Manifest V3 service worker with session-persisted tab open state, isolated-world storage/import bridge, and a local log viewer that masks phone numbers and group IDs (`…XXX`).
 
 ### Limits
 
@@ -62,4 +63,4 @@ A WhatsApp audio sticker message links two separate media payloads:
 | Canvas | `64 – 512 px` | Square canvas, `512 px` max |
 | Frame duration | `≥ 8 ms` | Enforced `≥ 10 ms` per frame, up to `30 fps` |
 
-> Unofficial independent project, not affiliated with WhatsApp or Meta. All media processing stays local in your browser.
+> Unofficial independent project, not affiliated with WhatsApp, Meta, or X. All media encoding runs locally in your browser. When you explicitly load an X link, only the post ID is sent to X's embed service (falling back to FxTwitter) and the video is downloaded from `video.twimg.com` with no cookies and no WhatsApp data.

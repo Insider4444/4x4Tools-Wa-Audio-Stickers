@@ -2383,6 +2383,7 @@
       });
 
       const loadFile = async (f) => {
+        setXMsg("");
         if (WAAS.isAudioFile(f)) { G.switchToTab("image"); G.forms[1].loadAudioFile(f); G.showToast("Switched to Image + Audio"); return; }
         if (WAAS.isImageFile(f)) {
           if (WAAS.isAnimationFile(f)) {
@@ -2422,19 +2423,82 @@
         accept: "video/*,.mp4,.mov,.webm,.mkv,image/*,audio/*",
         icon: "video",
         onFile: loadFile,
-        onClear: () => { s.file = null; s.w = 0; s.h = 0; silentBanner.style.display = "none"; trimmer.clear(); fmt.reset(); form.create.clear(); changed(); },
+        onClear: () => { setXMsg(""); s.file = null; s.w = 0; s.h = 0; silentBanner.style.display = "none"; trimmer.clear(); fmt.reset(); form.create.clear(); changed(); },
       });
+
+      // Load a video straight from an X (Twitter) post link (downloaded by the service worker, see src/xlink.js).
+      const xInput = h("input", {
+        type: "text",
+        class: "grow",
+        placeholder: "…or paste an X (Twitter) post link",
+        "aria-label": "X (Twitter) post link",
+        spellcheck: false,
+        autocomplete: "off",
+        style: "min-width:0",
+      });
+      const xBtn = h("button", { class: "sec", textContent: "Load from X" });
+      const xRow = h("div", { class: "row tight", style: "margin-top:8px" }, xInput, xBtn);
+      const xMsg = h("div", { class: "status", style: "margin-top:2px;display:none" });
+      const setXMsg = (text, isErr) => {
+        xMsg.textContent = text || "";
+        xMsg.style.display = text ? "" : "none";
+        xMsg.className = isErr ? "status err" : "status";
+      };
+      let xLoading = false;
+      const setXLoading = (on) => {
+        xLoading = on;
+        xInput.disabled = on;
+        xBtn.textContent = on ? "Cancel" : "Load from X";
+        xBtn.style.pointerEvents = on ? "auto" : "";
+      };
+      const loadXLink = async (raw) => {
+        const url = String(raw != null ? raw : xInput.value).trim();
+        if (!url || xLoading || G.busy || !WAAS.importXLink) return;
+        xInput.value = url;
+        if (!WAAS.isXLink(url)) {
+          setXMsg("That doesn't look like an X post link. It should look like x.com/name/status/123…", true);
+          return;
+        }
+        setXLoading(true);
+        setXMsg("Finding the video on X and downloading it…");
+        let res;
+        try {
+          res = await run("x-import", (signal) => WAAS.importXLink(url, { signal }));
+        } catch (e) {
+          setXMsg(e && e.name === "AbortError" ? "Canceled." : String((e && e.message) || e), true);
+          return;
+        } finally {
+          setXLoading(false);
+        }
+        await loadFile(res.file);
+        if (s.file === res.file) {
+          const who = res.author ? "@" + res.author : "X";
+          const gif = res.video && res.video.kind === "gif";
+          setXMsg(`Loaded from ${who} on X${gif ? " (a GIF, so it has no sound of its own)" : ""}.`);
+        }
+      };
+      xBtn.addEventListener("click", () => {
+        if (xLoading) { if (G.abort) G.abort.abort(); }
+        else loadXLink();
+      });
+      xInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); loadXLink(); }
+      });
+      xInput.addEventListener("paste", () =>
+        setTimeout(() => { if (WAAS.isXLink && WAAS.isXLink(xInput.value)) loadXLink(); }, 0)
+      );
 
       trimmer.onChange(changed);
       const form = makeForm({
         id: "video", title: "Video", icon: "video",
         sources: [
-          { title: "Video", body: [picker.el, silentBanner], ready: () => !!s.file },
+          { title: "Video", body: [picker.el, xRow, xMsg, silentBanner], ready: () => !!s.file },
           { title: "Crop & Trim", body: [trimEmpty, trimWrap], ready: () => trimmer.loaded, enabled: () => trimmer.loaded },
         ],
         fmt, getBase: () => baseName(s.file), stop: () => trimmer.stop(), getTrimmer: () => trimmer,
       });
       form.loadVideoFile = loadFile;
+      form.loadXLink = loadXLink;
       return form;
     }
 
@@ -3104,6 +3168,13 @@
       if (!isOpen() || G.busy) return;
       const el = root.activeElement || document.activeElement;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+      const text = ev.clipboardData && ev.clipboardData.getData ? ev.clipboardData.getData("text/plain") : "";
+      if (text && WAAS.isXLink && WAAS.isXLink(text)) {
+        ev.preventDefault();
+        G.switchToTab("video");
+        G.forms[0].loadXLink(text.trim());
+        return;
+      }
       const items = ev.clipboardData && ev.clipboardData.items;
       if (!items) return;
       for (const it of items) {
