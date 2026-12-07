@@ -17,10 +17,14 @@
 
 ## Controls & Workflow
 
+- **Interactive crop & transform stage:** Drag 8 corner and edge handles to freely crop any video, image, or GIF, pan inside the crop box, lock aspect ratios (`Free`, `1:1`, `4:3`, `3:4`), rotate `90°`, mirror (`Flip H` / `Flip V`), and toggle a live pixel-accurate `Preview` canvas.
 - **Timeline trimmer:** Waveform display on both audio and video tracks, dual trim handles, draggable selection window, quick duration presets (`Full`, `3s`, `5s`, `10s`, `15s`), Loop toggle, and keyboard shortcuts (`Space` play/pause, `I`/`O` set in/out, `←`/`→` step frames, `Esc` close).
-- **Framing & audio:** `Fit`, `Crop` (with Top/Center/Bottom or Left/Center/Right alignment), and `Blur` fill; `Square`, `Rounded`, or `Circle` corners; live volume preview (`50%`–`250%`), peak normalization with soft limiting, and 8 ms anti-click edge fades.
-- **Size management:** Click **Create Sticker** to auto-pick the best resolution and frame rate under WhatsApp's 1 MB limit, or click **Analyze Quality Options** for preset cards and a custom resolution × FPS grid. Audio-only tweaks reuse existing WebP frames and re-link in milliseconds.
-- **Preview & send:** Click the sticker preview to test synced animation and audio, tag optional Pack Name, Author, and Emoji metadata, then send to your Active Chat or My Chat (You), optionally open WhatsApp's native Forward dialog, or download the `.webp` and `.ogg` files.
+- **Framing, studio effects & audio:**
+  - **Layout & shape:** `Fit` (transparent), `Fill`, `Blur`, `Color` backdrop, or `Stretch`; `Square`, `Rounded`, `Squircle`, or `Circle` shapes; die-cut / frame `Outline` (`Thin`, `Medium`, `Bold` in any color) and canvas `Padding`.
+  - **Effects:** Multi-line text `Caption` (`Outline`, `Yellow`, or `Dark Box` at `Top`/`Middle`/`Bottom`), `Remove BG` chroma/color key (with `Green`/`White`/`Black` presets or click-on-frame color sampling), `Filters` (brightness, contrast, color saturation), and `Motion` (`0.5×`–`2×` playback speed, `Boomerang`, and `Reverse`).
+  - **Audio:** Live volume preview (`50%`–`250%`), peak normalization with soft limiting, `No Fade` / `Click-free` / `Smooth` edge fades, and selectable Opus bitrates.
+- **Output quality:** Select `Auto`, `Max Res`, `Max FPS`, `Balanced`, `Compact`, or `Custom` (`512`–`192 px`, `30`–`8 fps`, and `1 MB` / `500 KB` / `300 KB` size ceilings), with optional on-demand size estimation (`Check Sizes` and `Size Table`). Audio-only edits reuse encoded WebP frames and update in milliseconds.
+- **Preview & send:** Click the sticker preview to test synced animation and audio, tag optional Pack Name, Author, and Emoji metadata, add to a local pack, send to Active Chat or My Chat (You), open WhatsApp's Forward dialog, or download the `.webp` and `.ogg` files.
 
 ## Install
 

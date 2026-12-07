@@ -14,7 +14,7 @@
 
   .overlay {
     position: fixed; inset: 0; z-index: 2147483001;
-    background: rgba(8, 14, 18, 0.56);
+    background: rgba(8, 14, 18, 0.58);
     backdrop-filter: blur(3px);
     display: flex; align-items: center; justify-content: center;
     padding: 14px;
@@ -39,12 +39,12 @@
     --err-bg: rgba(217, 48, 37, 0.1);
     --bubble-bg: #efeae2;
 
-    width: min(720px, 100%);
-    max-height: 92vh;
+    width: min(740px, 100%);
+    max-height: 93vh;
     display: flex; flex-direction: column;
     background: var(--bg); color: var(--fg);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 13px;
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.34);
     font-size: 13px; line-height: 1.4;
     overflow: hidden;
@@ -74,36 +74,25 @@
   /* Header */
   .hdr {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 16px; border-bottom: 1px solid var(--line); flex: none;
+    padding: 11px 16px; border-bottom: 1px solid var(--line); flex: none;
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-logo {
-    width: 32px; height: 32px; border-radius: 8px; flex: none;
-    background: linear-gradient(135deg, #00d4a0, #007a62);
+    width: 30px; height: 30px; border-radius: 7px; flex: none;
+    background: linear-gradient(135deg, #00c493, #007a62);
     display: flex; align-items: center; justify-content: center;
   }
   .brand-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .brand-tag {
-    padding: 1px 6px; border-radius: 5px;
-    background: var(--accent); color: #fff;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+    padding: 1px 6px; border-radius: 4px;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--fg);
+    font-size: 11px; font-weight: 750; letter-spacing: 0.02em;
   }
-  h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-  .conn {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 11.5px; font-weight: 600; color: var(--muted);
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; flex: none; }
-  .conn.ready { color: var(--ok); }
-  .conn.ready .dot { background: var(--ok); }
-  .conn.loading { color: var(--warn); }
-  .conn.loading .dot { background: var(--warn); }
-  .conn.error { color: var(--err); }
-  .conn.error .dot { background: var(--err); }
+  h2 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
 
   .hdr-r { display: flex; align-items: center; gap: 6px; flex: none; }
   .icon-btn {
-    width: 30px; height: 30px; border-radius: 8px;
+    width: 30px; height: 30px; border-radius: 7px;
     border: 1px solid var(--line); background: var(--surface); color: var(--fg);
     display: inline-flex; align-items: center; justify-content: center; padding: 0;
   }
@@ -115,24 +104,25 @@
   .tabs-wrap { padding: 8px 16px; border-bottom: 1px solid var(--line); flex: none; }
   .tabs {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    background: var(--surface); padding: 3px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--surface); padding: 3px; border-radius: 8px; border: 1px solid var(--line);
   }
   .tabs button {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     border: none; background: transparent; color: var(--muted);
-    padding: 6px 6px; border-radius: 7px; font-size: 12px; font-weight: 650;
+    padding: 6px 6px; border-radius: 6px; font-size: 12px; font-weight: 650;
   }
   .tab-cnt {
     font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent);
+    background: var(--surface-2); color: var(--fg);
   }
+  .tabs button.on .tab-cnt { background: var(--accent-soft); color: var(--accent); }
   .tabs button:hover:not(:disabled) { color: var(--fg); }
-  .tabs button.on { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  .tabs button.on { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
   .tabs button.on svg { color: var(--accent); }
 
   .toast {
-    margin: 8px 16px 0; padding: 7px 11px; border-radius: 8px;
-    background: var(--accent-soft); border: 1px solid var(--accent);
+    margin: 8px 16px 0; padding: 7px 11px; border-radius: 7px;
+    background: var(--surface-2); border: 1px solid var(--accent);
     color: var(--fg); font-size: 12px; font-weight: 600; display: none;
   }
   .toast.show { display: block; }
@@ -144,22 +134,20 @@
   /* Sections */
   section {
     background: var(--surface); border: 1px solid var(--line);
-    border-radius: 11px; padding: 12px 14px; margin-bottom: 10px;
+    border-radius: 10px; padding: 11px 13px; margin-bottom: 10px;
   }
-  section.off { opacity: 0.48; pointer-events: none; }
-  section.done { border-color: rgba(0, 168, 132, 0.32); }
-  h3 { margin: 0 0 9px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  section.off { opacity: 0.45; pointer-events: none; }
+  h3 { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; letter-spacing: 0.01em; }
   h3 .n {
-    display: inline-flex; width: 20px; height: 20px; border-radius: 50%;
+    display: inline-flex; width: 19px; height: 19px; border-radius: 5px;
     background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
     align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none;
   }
-  section:not(.off) h3 .n { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  section.done h3 .n { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  section:not(.off) h3 .n { color: var(--fg); border-color: var(--muted); }
 
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 7px 0; }
   .row.tight { margin: 4px 0; gap: 6px; }
-  .divider { border-top: 1px solid var(--line); margin: 10px 0; }
+  .divider { border-top: 1px solid var(--line); margin: 9px 0; }
   .grow { flex: 1; }
   .muted { color: var(--muted); font-size: 12px; }
   .tabular { font-variant-numeric: tabular-nums; }
@@ -168,13 +156,13 @@
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .act {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 7px 14px; border-radius: 8px; border: none;
+    padding: 7px 14px; border-radius: 7px; border: none;
     background: var(--accent); color: var(--accent-fg); font-weight: 650; font-size: 12.5px;
   }
   .act:hover:not(:disabled) { background: var(--accent-hover); }
   .sec {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    padding: 5px 10px; border-radius: 7px;
+    padding: 5px 10px; border-radius: 6px;
     border: 1px solid var(--line); background: var(--bg); color: var(--fg);
     font-size: 12px; font-weight: 600;
   }
@@ -184,31 +172,35 @@
   .sec.icon { width: 26px; height: 26px; padding: 0; }
 
   input[type=text], input[type=number], select {
-    padding: 5px 8px; border-radius: 7px;
+    padding: 5px 8px; border-radius: 6px;
     border: 1px solid var(--line); background: var(--bg); color: var(--fg);
     font: inherit; font-size: 12.5px;
   }
   input[type=text]:focus, input[type=number]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   input[type=number] { width: 72px; font-variant-numeric: tabular-nums; }
   input[type=range] { accent-color: var(--accent); cursor: pointer; }
+  input[type=color] {
+    width: 26px; height: 26px; padding: 1px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--bg); cursor: pointer; flex: none;
+  }
 
   /* Dropzone & File card */
   .dropzone {
-    border: 1.5px dashed var(--line); border-radius: 9px; background: var(--bg);
-    padding: 14px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer;
+    border: 1.5px dashed var(--line); border-radius: 8px; background: var(--bg);
+    padding: 13px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer;
   }
   .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
   .drop-ico {
-    width: 34px; height: 34px; border-radius: 8px; flex: none;
-    background: var(--accent-soft); color: var(--accent);
+    width: 34px; height: 34px; border-radius: 7px; flex: none;
+    background: var(--surface-2); color: var(--accent);
     display: flex; align-items: center; justify-content: center;
   }
-  .drop-title { font-weight: 650; font-size: 13px; }
+  .drop-title { font-weight: 650; font-size: 12.5px; }
   .drop-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 
   .file-card {
     display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
   }
   .file-card.dragover { border-color: var(--accent); background: var(--accent-soft); }
   .file-name { font-weight: 650; font-size: 12.5px; word-break: break-all; }
@@ -216,63 +208,102 @@
 
   .banner {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    padding: 8px 10px; border-radius: 8px; margin-top: 8px;
+    padding: 7px 10px; border-radius: 7px; margin-top: 8px;
     background: var(--warn-bg); border: 1px solid rgba(210, 154, 0, 0.4); font-size: 12px;
   }
 
-  /* Video Stage & Thumbnails */
-  .stage-wrap {
-    position: relative; background: #090d10; border-radius: 9px; overflow: hidden;
+  /* Interactive Crop & Live Preview Stage */
+  .vstage {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    background: #0b1116; margin-top: 8px;
+  }
+  .vstage-canvas-area {
+    position: relative; min-height: 214px; padding: 14px;
     display: flex; align-items: center; justify-content: center;
-    min-height: 168px; border: 1px solid var(--line);
+    user-select: none; touch-action: none; overflow: hidden;
   }
-  .stage-wrap video { display: block; max-width: 100%; max-height: 240px; width: 100%; object-fit: contain; }
-  .stage-wrap.sq {
-    padding: 10px;
-    background: repeating-conic-gradient(rgba(130, 145, 155, 0.16) 0 25%, rgba(130, 145, 155, 0.05) 0 50%) 50% / 14px 14px;
+  .vstage-canvas-area.preview-bg {
+    background: repeating-conic-gradient(#1b262e 0 25%, #121a20 0 50%) 50% / 16px 16px;
   }
-  .stage-sq-box {
-    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  .crop-viewport {
+    position: relative; overflow: hidden; flex: none;
+    background: #000; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
   }
-  .stage-sq-box.framed { width: 204px; height: 204px; border: 1px dashed rgba(0, 168, 132, 0.65); }
-  .stage-sq-box.framed.rounded { border-radius: 14%; }
-  .stage-sq-box.framed.circle { border-radius: 50%; }
-  .stage-sq-box.framed video { width: 100%; height: 100%; max-height: 204px; object-fit: contain; }
-  .stage-sq-box.framed.crop video { object-fit: cover; }
-  .stage-sq-box.framed.blur-mode { background: #141e24; }
-  .stage-badge {
-    position: absolute; top: 8px; right: 8px; z-index: 2;
-    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 650;
-    background: rgba(15, 23, 28, 0.78); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18);
+  .crop-viewport.eyedrop { cursor: crosshair !important; }
+  .crop-viewport video, .crop-viewport img {
+    position: absolute; left: 50%; top: 50%; display: block;
+    max-width: none; max-height: none; pointer-events: none; user-select: none;
   }
-  .stage-badge:hover { background: var(--accent); border-color: var(--accent); }
+  .crop-box {
+    position: absolute;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 0 9999px rgba(6, 11, 15, 0.62);
+    cursor: move; touch-action: none;
+  }
+  .crop-viewport.eyedrop .crop-box { pointer-events: none; }
+  .crop-grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px);
+    background-size: 33.333% 33.333%;
+  }
+  .crop-box:hover .crop-grid, .crop-box.dragging .crop-grid { opacity: 1; }
+  .crop-dim {
+    position: absolute; left: 5px; top: 5px; pointer-events: none;
+    padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 650;
+    background: rgba(11, 17, 22, 0.78); color: #e9edef; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ch {
+    position: absolute; width: 20px; height: 20px; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ch::after {
+    content: ""; display: block; background: #ffffff;
+    border: 1.5px solid #0b1116; border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+  }
+  .ch:hover::after { background: var(--accent); border-color: #fff; }
+  .ch.nw { left: -10px; top: -10px; cursor: nwse-resize; }
+  .ch.ne { right: -10px; top: -10px; cursor: nesw-resize; }
+  .ch.sw { left: -10px; bottom: -10px; cursor: nesw-resize; }
+  .ch.se { right: -10px; bottom: -10px; cursor: nwse-resize; }
+  .ch.nw::after, .ch.ne::after, .ch.sw::after, .ch.se::after { width: 10px; height: 10px; }
+  .ch.n { left: 50%; top: -10px; transform: translateX(-50%); cursor: ns-resize; width: 26px; }
+  .ch.s { left: 50%; bottom: -10px; transform: translateX(-50%); cursor: ns-resize; width: 26px; }
+  .ch.n::after, .ch.s::after { width: 18px; height: 5px; border-radius: 3px; }
+  .ch.w { left: -10px; top: 50%; transform: translateY(-50%); cursor: ew-resize; height: 26px; }
+  .ch.e { right: -10px; top: 50%; transform: translateY(-50%); cursor: ew-resize; height: 26px; }
+  .ch.w::after, .ch.e::after { width: 5px; height: 18px; border-radius: 3px; }
 
-  .thumb-stage {
-    width: 136px; height: 136px; flex: none; border-radius: 10px;
-    background: repeating-conic-gradient(rgba(130, 145, 155, 0.2) 0 25%, rgba(130, 145, 155, 0.06) 0 50%) 50% / 14px 14px;
-    border: 1px solid var(--line); overflow: hidden; position: relative;
-    display: flex; align-items: center; justify-content: center;
+  .pick-hint {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6;
+    padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 650;
+    background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    pointer-events: none;
   }
-  .thumb-stage.rounded { border-radius: 14%; }
-  .thumb-stage.circle { border-radius: 50%; }
-  .thumb-stage img.bg-blur {
-    position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px);
-    object-fit: cover; filter: blur(10px) brightness(0.72); display: none;
+  .preview-canvas {
+    width: 216px; height: 216px; border-radius: 4px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    display: none;
   }
-  .thumb-stage.blur-mode img.bg-blur { display: block; }
-  .thumb-stage img.fg { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; }
-  .thumb-stage.crop img.fg { object-fit: cover; }
+  .vstage-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding: 6px 9px; background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .vstage-grp { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
   /* Timeline Trimmer */
   .track {
-    position: relative; height: 46px; margin: 10px 4px 4px;
+    position: relative; height: 44px; margin: 10px 4px 4px;
     background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 7px; cursor: pointer; touch-action: none; user-select: none;
+    border-radius: 6px; cursor: pointer; touch-action: none; user-select: none;
   }
-  .track canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 6px; }
+  .track canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 5px; }
   .track .dim-l, .track .dim-r { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.28); pointer-events: none; }
-  .track .dim-l { left: 0; border-radius: 6px 0 0 6px; }
-  .track .dim-r { right: 0; border-radius: 0 6px 6px 0; }
+  .track .dim-l { left: 0; border-radius: 5px 0 0 5px; }
+  .track .dim-r { right: 0; border-radius: 0 5px 5px 0; }
   .track .sel {
     position: absolute; top: 0; bottom: 0;
     background: rgba(0, 168, 132, 0.2); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
@@ -280,11 +311,11 @@
   }
   .track .sel:active { cursor: grabbing; }
   .track .handle {
-    position: absolute; top: -4px; bottom: -4px; width: 13px; margin-left: -6.5px;
-    background: var(--accent); border-radius: 4px; cursor: ew-resize; z-index: 3;
+    position: absolute; top: -4px; bottom: -4px; width: 12px; margin-left: -6px;
+    background: var(--accent); border-radius: 3px; cursor: ew-resize; z-index: 3;
   }
   .track .handle::after {
-    content: ""; position: absolute; left: 4px; top: 13px; bottom: 13px; width: 3px;
+    content: ""; position: absolute; left: 3.5px; top: 13px; bottom: 13px; width: 3px;
     border-left: 1px solid rgba(255, 255, 255, 0.85); border-right: 1px solid rgba(255, 255, 255, 0.85);
   }
   .track .ph { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--fg); pointer-events: none; z-index: 4; }
@@ -295,82 +326,85 @@
     font-variant-numeric: tabular-nums;
   }
   .times { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 0 4px; font-variant-numeric: tabular-nums; }
-  .trim-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 7px; }
+  .trim-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .trim-grp { display: inline-flex; align-items: center; gap: 4px; }
   .trim-lbl { font-size: 11.5px; font-weight: 650; color: var(--muted); margin-right: 2px; }
 
   .chip {
-    padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
     border: 1px solid var(--line); background: var(--bg); color: var(--muted);
   }
   .chip:hover:not(:disabled) { border-color: var(--accent); color: var(--fg); }
   .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .chip.open { border-color: var(--fg); color: var(--fg); }
 
   /* Segmented controls & options */
   .seg {
-    display: inline-flex; width: fit-content; justify-self: start;
-    border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--bg);
+    display: inline-flex; width: fit-content; justify-self: start; flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg);
   }
-  .seg button { border: none; padding: 4px 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .seg button { border: none; padding: 4px 9px; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; }
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button:hover:not(:disabled) { color: var(--fg); }
   .seg button.on { background: var(--accent); color: var(--accent-fg); }
+  .seg.sm button { padding: 3px 7px; font-size: 11px; }
 
-  .opt-grid { display: grid; grid-template-columns: 70px 1fr; gap: 7px 10px; align-items: center; }
+  .opt-grid { display: grid; grid-template-columns: 66px 1fr; gap: 7px 10px; align-items: center; }
   .opt-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .summary-note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .opt-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .summary-note { font-size: 12px; color: var(--muted); }
 
-  /* Quality Presets & Matrix */
-  .q-wrap { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .q-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 7px; }
-  .q-card {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-    padding: 8px 10px; border-radius: 9px; text-align: left;
-    border: 1.5px solid var(--line); background: var(--bg); color: var(--fg);
+  .fx-drawer {
+    grid-column: 1 / -1;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
   }
-  .q-card:hover:not(:disabled) { border-color: var(--accent); }
-  .q-card.sel { border-color: var(--accent); background: var(--accent-soft); }
-  .q-card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-  .q-name { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
-  .q-card.sel .q-name { color: var(--accent); }
-  .q-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
-  .q-badge.low { background: var(--warn-bg); color: var(--warn); }
-  .q-spec { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .q-size { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fx-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 11.5px; }
+  .fx-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); }
 
-  .q-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-  .q-bar-info { display: flex; align-items: center; gap: 6px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .q-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
-  .q-dot.low { background: var(--warn); }
-  .q-dot.no { background: var(--err); }
-
-  .q-matrix-card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; overflow-x: auto; }
-  table.grid { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
-  table.grid th { color: var(--muted); font-weight: 650; padding: 2px 3px 4px; text-align: center; }
-  table.grid th.side { text-align: right; padding-right: 7px; white-space: nowrap; }
-  table.grid td button {
-    width: 100%; min-width: 48px; padding: 4px 3px; border-radius: 6px; border: 1px solid transparent;
-    font-size: 11px; font-weight: 650; background: transparent; color: var(--muted);
+  /* Clean Output Quality Section */
+  .q-sub {
+    grid-column: 2;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 6px 9px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line);
   }
-  table.grid td button.ok { background: var(--ok-bg); color: var(--fg); }
-  table.grid td button.low { background: var(--warn-bg); color: var(--fg); }
-  table.grid td button.no, table.grid td button.out { cursor: default; opacity: 0.35; }
-  table.grid td button:not(:disabled):hover { border-color: var(--accent); }
-  table.grid td button.sel { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+  .q-est-row {
+    grid-column: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .q-est-row strong { color: var(--fg); font-weight: 650; }
+  .q-table-wrap {
+    grid-column: 1 / -1;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 7px 9px; overflow-x: auto;
+  }
+  table.q-table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  table.q-table th { color: var(--muted); font-weight: 600; padding: 2px 4px 4px; text-align: center; }
+  table.q-table th.side { text-align: right; padding-right: 7px; white-space: nowrap; }
+  table.q-table td button {
+    width: 100%; min-width: 46px; padding: 4px 3px; border-radius: 5px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+    font-size: 11px; font-weight: 600;
+  }
+  table.q-table td button.low { color: var(--warn); border-style: dashed; }
+  table.q-table td button.no, table.q-table td button.out {
+    border-color: transparent; background: transparent; color: var(--muted); opacity: 0.35; cursor: default;
+  }
+  table.q-table td button:not(:disabled):hover { border-color: var(--accent); }
+  table.q-table td button.sel { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); border-style: solid; }
 
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
   .stale { color: var(--warn); font-size: 12px; font-weight: 600; margin-top: 4px; }
 
   /* Progress & Status */
-  .bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar { height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 7px; }
   .bar > div { height: 100%; width: 0; background: var(--accent); transition: width 0.16s; border-radius: 99px; }
   .status { font-size: 12px; margin-top: 5px; min-height: 17px; color: var(--muted); font-weight: 500; }
   .status.ok { color: var(--ok); font-weight: 650; }
   .status.err { color: var(--err); font-weight: 650; }
 
   /* Metadata */
-  .meta-grid { display: grid; grid-template-columns: 1fr 1fr 78px; gap: 7px; margin-bottom: 8px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr 76px; gap: 7px; margin-bottom: 8px; }
   .field label { display: block; font-size: 11px; font-weight: 650; color: var(--muted); margin-bottom: 2px; }
   .field input { width: 100%; }
 
@@ -380,13 +414,13 @@
     margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
   }
   .wa-stage {
-    width: 156px; min-height: 156px; flex: none; border-radius: 10px; padding: 8px;
+    width: 152px; min-height: 152px; flex: none; border-radius: 9px; padding: 8px;
     background: var(--bubble-bg); border: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer;
   }
   .wa-sticker { width: 132px; height: 132px; object-fit: contain; display: block; }
   .wa-sound-badge {
-    position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%;
+    position: absolute; right: 7px; bottom: 7px; width: 25px; height: 25px; border-radius: 50%;
     background: rgba(17, 27, 33, 0.78); color: #fff;
     display: flex; align-items: center; justify-content: center;
   }
@@ -396,12 +430,12 @@
   .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .meter-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 650; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
   .meter-bar { height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-  .meter-fill { height: 100%; background: var(--ok); border-radius: 99px; }
+  .meter-fill { height: 100%; background: var(--accent); border-radius: 99px; }
   .meter-fill.warn { background: var(--warn); }
 
   .send-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-  .chat-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
-  .chat-pill strong { color: var(--fg); }
+  .target-note { font-size: 11.5px; color: var(--muted); }
+  .target-note strong { color: var(--fg); font-weight: 650; }
 
   details { margin-top: 7px; }
   summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 650; user-select: none; list-style: none; display: inline-flex; align-items: center; gap: 5px; }
@@ -411,19 +445,19 @@
   label.chk { display: flex; gap: 7px; align-items: flex-start; margin: 6px 0; cursor: pointer; font-size: 12px; }
   .logbox {
     max-height: 140px; overflow: auto; font: 11px/1.38 ui-monospace, Consolas, monospace;
-    background: var(--bg); border: 1px solid var(--line); padding: 6px 8px; border-radius: 7px; white-space: pre-wrap; margin-top: 6px;
+    background: var(--bg); border: 1px solid var(--line); padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; margin-top: 6px;
   }
   .logbox .e { color: var(--err); }
   .logbox .w { color: var(--warn); }
 
   /* Packs */
-  .pack-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .pack-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 2px; }
   .pack-bar select { flex: 1; min-width: 150px; }
   .pack-list { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
   .pack-pill {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 10px 5px 6px; border-radius: 9px;
-    border: 1.5px solid var(--line); background: var(--bg); color: var(--fg);
+    padding: 5px 10px 5px 6px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
     font-size: 12px; font-weight: 650;
   }
   .pack-pill:hover { border-color: var(--accent); }
@@ -434,11 +468,11 @@
   .pack-title { font-size: 14px; font-weight: 700; }
   .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 8px; margin-top: 10px; }
   .pk-card {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
     padding: 8px; display: flex; flex-direction: column; gap: 6px;
   }
   .pk-thumb {
-    width: 100%; aspect-ratio: 1; border-radius: 8px;
+    width: 100%; aspect-ratio: 1; border-radius: 7px;
     background: var(--bubble-bg); border: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; overflow: hidden;
   }
@@ -453,11 +487,13 @@
   .pk-acts button.del:hover { color: var(--err); border-color: var(--err); }
   .danger { color: var(--err); }
   .danger:hover:not(:disabled) { border-color: var(--err); background: var(--err-bg); }
-  .empty-box { text-align: center; padding: 24px 14px; color: var(--muted); font-size: 12.5px; }
+  .empty-box { text-align: center; padding: 22px 14px; color: var(--muted); font-size: 12.5px; }
 
-  @media (max-width: 580px) {
+  @media (max-width: 600px) {
     .meta-grid, .meters { grid-template-columns: 1fr; }
     .tabs { grid-template-columns: repeat(2, 1fr); }
+    .opt-grid { grid-template-columns: 1fr; }
+    .q-sub, .q-est-row { grid-column: 1; }
   }
   `;
 
@@ -488,7 +524,7 @@
     logo: () =>
       svgEl(
         "svg",
-        { width: 25, height: 25, viewBox: "0 0 32 32", fill: "none" },
+        { width: 23, height: 23, viewBox: "0 0 32 32", fill: "none" },
         svgEl("path", { d: "M5 3h18a4 4 0 0 1 4 4v14l-7 7H7a4 4 0 0 1-4-4V7a4 4 0 0 1 2-4Z", fill: "#fff" }),
         svgEl("path", { d: "M27 21l-7 7v-4.5A2.5 2.5 0 0 1 22.5 21H27Z", fill: "#9eeed8" }),
         svgEl("path", { d: "M9.5 7.5 6.2 13.5h5.6M10.4 7.5v8.2", stroke: "#006a56", "stroke-width": 2.1, "stroke-linecap": "round", "stroke-linejoin": "round" }),
@@ -544,6 +580,11 @@
         svgEl("rect", { x: 3, y: 13, width: 8, height: 8, rx: 1.5 }),
         svgEl("rect", { x: 13, y: 13, width: 8, height: 8, rx: 1.5 })
       ),
+    rotate: (sz = 13) =>
+      svgEl("svg", { width: sz, height: sz, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" },
+        svgEl("path", { d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }),
+        svgEl("path", { d: "M21 3v5h-5" })
+      ),
   };
 
   function attachStyles(root) {
@@ -592,6 +633,9 @@
     return t >= 60 ? Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0") : t.toFixed(2) + " s";
   };
   const fmtB = (b) => (b >= 1e6 ? (b / 1e6).toFixed(2) + " MB" : Math.round(b / 1000) + " KB");
+  const rgbToHex = (r, g, b) =>
+    "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+
   const store = {
     get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -610,12 +654,6 @@
     if (!sharedAudioCtx || sharedAudioCtx.state === "closed") sharedAudioCtx = new Ctx();
     if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
     return sharedAudioCtx;
-  }
-
-  function objectPosFor(cropPos, w, h) {
-    if (!w || !h || w === h) return "50% 50%";
-    const pct = cropPos === "start" ? "0%" : cropPos === "end" ? "100%" : "50%";
-    return h > w ? `50% ${pct}` : `${pct} 50%`;
   }
 
   function mount() {
@@ -685,10 +723,371 @@
       return api;
     }
 
+    // ------------------------------------------------------------ Interactive 8-Handle Crop & Live Preview Stage
+    function makeVisualStage({ mediaEl, isAnimated = false, onChange }) {
+      const MIN_C = 0.06;
+      const PREV_SIDE = 320;
+      const st = {
+        rawW: 0, rawH: 0,
+        crop: { x: 0, y: 0, w: 1, h: 1 },
+        aspect: "free", // "free" | "1:1" | "4:3" | "3:4"
+        rot: 0,
+        flipH: false,
+        flipV: false,
+        view: "crop", // "crop" | "preview"
+        styleGetter: null,
+        pickCb: null,
+      };
+
+      const dimBadge = h("div", { class: "crop-dim" });
+      const gridLines = h("div", { class: "crop-grid" });
+      const handleDirs = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+      const handles = handleDirs.map((d) => h("div", { class: "ch " + d, "data-dir": d }));
+      const cropBox = h("div", { class: "crop-box", title: "Drag inside to pan, drag handles to crop" }, gridLines, dimBadge, ...handles);
+      const viewport = h("div", { class: "crop-viewport" }, mediaEl, cropBox);
+      const pickHint = h("div", { class: "pick-hint", style: "display:none" }, "Click background color on frame");
+      const prevCanvas = h("canvas", { class: "preview-canvas", width: PREV_SIDE, height: PREV_SIDE });
+      const prevCtx = prevCanvas.getContext("2d");
+      const prevScratch = WAAS.createFrameScratch ? WAAS.createFrameScratch(PREV_SIDE) : null;
+      const area = h("div", { class: "vstage-canvas-area" }, pickHint, viewport, prevCanvas);
+
+      const orientedDims = () => {
+        const sw = st.rot === 90 || st.rot === 270;
+        return { ow: (sw ? st.rawH : st.rawW) || 320, oh: (sw ? st.rawW : st.rawH) || 320, swapped: sw };
+      };
+
+      const aspectNum = () => (st.aspect === "1:1" ? 1 : st.aspect === "4:3" ? 4 / 3 : st.aspect === "3:4" ? 3 / 4 : null);
+      const normRatio = () => {
+        const r = aspectNum();
+        if (!r) return null;
+        const { ow, oh } = orientedDims();
+        return r * (oh / ow);
+      };
+
+      const applyAspectLock = () => {
+        const nr = normRatio();
+        if (!nr) return;
+        const cx = st.crop.x + st.crop.w / 2;
+        const cy = st.crop.y + st.crop.h / 2;
+        let w = st.crop.w;
+        let h = w / nr;
+        if (h > 1) { h = 1; w = h * nr; }
+        if (w > 1) { w = 1; h = w / nr; }
+        if (w < MIN_C) { w = MIN_C; h = Math.min(1, w / nr); }
+        if (h < MIN_C) { h = MIN_C; w = Math.min(1, h * nr); }
+        const x = Math.max(0, Math.min(1 - w, cx - w / 2));
+        const y = Math.max(0, Math.min(1 - h, cy - h / 2));
+        st.crop = { x, y, w, h };
+      };
+
+      const isModified = () =>
+        st.rot !== 0 || st.flipH || st.flipV || st.crop.x > 0.002 || st.crop.y > 0.002 || st.crop.w < 0.998 || st.crop.h < 0.998;
+
+      // Stage toolbar buttons
+      const aspectItems = [["free", "Free"], ["1:1", "1:1"], ["4:3", "4:3"], ["3:4", "3:4"]];
+      const aspectBtns = aspectItems.map(([val, lbl]) =>
+        h("button", {
+          textContent: lbl,
+          onclick: () => {
+            st.aspect = val;
+            if (val !== "free") {
+              if (st.crop.w > 0.99 && st.crop.h > 0.99) {
+                const nr = normRatio() || 1;
+                const w = nr >= 1 ? Math.min(1, nr >= 1 ? 1 : nr) : nr;
+                const h = w / nr;
+                st.crop = { x: (1 - Math.min(1, w)) / 2, y: (1 - Math.min(1, h)) / 2, w: Math.min(1, w), h: Math.min(1, h) };
+              }
+              applyAspectLock();
+            }
+            if (st.view !== "crop") st.view = "crop";
+            syncUI();
+            notify();
+          },
+        })
+      );
+      const aspectSeg = h("span", { class: "seg sm" }, ...aspectBtns);
+
+      const rotBtn = h("button", {
+        class: "sec sm", title: "Rotate 90° clockwise",
+        onclick: () => {
+          // Rotate crop box 90 deg clockwise: (x, y, w, h) -> (1 - (y + h), x, h, w)
+          const c = st.crop;
+          st.rot = (st.rot + 90) % 360;
+          st.crop = { x: Math.max(0, 1 - (c.y + c.h)), y: c.x, w: c.h, h: c.w };
+          if (st.aspect !== "free") applyAspectLock();
+          syncUI();
+          notify();
+        },
+      }, ICONS.rotate(12), h("span", null, "90°"));
+
+      const flipHBtn = h("button", {
+        class: "sec sm", textContent: "Flip H", title: "Mirror horizontally",
+        onclick: () => {
+          st.flipH = !st.flipH;
+          st.crop.x = Math.max(0, 1 - (st.crop.x + st.crop.w));
+          syncUI();
+          notify();
+        },
+      });
+      const flipVBtn = h("button", {
+        class: "sec sm", textContent: "Flip V", title: "Flip vertically",
+        onclick: () => {
+          st.flipV = !st.flipV;
+          st.crop.y = Math.max(0, 1 - (st.crop.y + st.crop.h));
+          syncUI();
+          notify();
+        },
+      });
+      const resetBtn = h("button", {
+        class: "sec sm", textContent: "Reset", title: "Reset crop and orientation",
+        onclick: () => {
+          st.crop = { x: 0, y: 0, w: 1, h: 1 };
+          st.aspect = "free";
+          st.rot = 0;
+          st.flipH = false;
+          st.flipV = false;
+          syncUI();
+          notify();
+        },
+      });
+
+      const viewCropBtn = h("button", { textContent: "Crop", onclick: () => { st.view = "crop"; syncUI(); } });
+      const viewPrevBtn = h("button", { textContent: "Preview", onclick: () => { st.view = "preview"; syncUI(); } });
+      const viewSeg = h("span", { class: "seg sm" }, viewCropBtn, viewPrevBtn);
+
+      const toolbar = h("div", { class: "vstage-bar" },
+        h("div", { class: "vstage-grp" }, aspectSeg, rotBtn, flipHBtn, flipVBtn, resetBtn),
+        viewSeg
+      );
+      const el = h("div", { class: "vstage" }, area, toolbar);
+
+      let prevRaf = 0;
+      const drawLivePreview = () => {
+        cancelAnimationFrame(prevRaf);
+        if (st.view !== "preview" || !st.rawW || !WAAS.drawStickerFrame) return;
+        try {
+          const curStyle = st.styleGetter ? st.styleGetter() : getTransform();
+          WAAS.drawStickerFrame(prevCtx, mediaEl, PREV_SIDE, curStyle, prevScratch);
+        } catch (e) {}
+        const keepLooping = isAnimated || (mediaEl.tagName === "VIDEO" && !mediaEl.paused && !mediaEl.ended);
+        if (keepLooping && el.offsetParent !== null) {
+          prevRaf = requestAnimationFrame(drawLivePreview);
+        }
+      };
+
+      const layoutViewport = () => {
+        if (!st.rawW || !st.rawH) return;
+        const { ow, oh, swapped } = orientedDims();
+        const availW = Math.max(200, (area.clientWidth || 620) - 28);
+        const maxH = 228;
+        const k = Math.min(availW / ow, maxH / oh);
+        const dispW = Math.max(44, Math.round(ow * k));
+        const dispH = Math.max(44, Math.round(oh * k));
+        viewport.style.width = dispW + "px";
+        viewport.style.height = dispH + "px";
+        mediaEl.style.width = (swapped ? dispH : dispW) + "px";
+        mediaEl.style.height = (swapped ? dispW : dispH) + "px";
+        mediaEl.style.transform = `translate(-50%, -50%) scale(${st.flipH ? -1 : 1}, ${st.flipV ? -1 : 1}) rotate(${st.rot}deg)`;
+
+        cropBox.style.left = st.crop.x * 100 + "%";
+        cropBox.style.top = st.crop.y * 100 + "%";
+        cropBox.style.width = st.crop.w * 100 + "%";
+        cropBox.style.height = st.crop.h * 100 + "%";
+        const pxW = Math.max(1, Math.round(st.crop.w * ow));
+        const pxH = Math.max(1, Math.round(st.crop.h * oh));
+        dimBadge.textContent = `${pxW}×${pxH}`;
+      };
+
+      const syncUI = () => {
+        const inPrev = st.view === "preview" && !st.pickCb;
+        area.classList.toggle("preview-bg", inPrev);
+        viewport.style.display = inPrev ? "none" : "";
+        prevCanvas.style.display = inPrev ? "block" : "none";
+        viewport.classList.toggle("eyedrop", !!st.pickCb);
+        pickHint.style.display = st.pickCb ? "" : "none";
+
+        aspectBtns.forEach((b, i) => b.classList.toggle("on", st.aspect === aspectItems[i][0]));
+        flipHBtn.classList.toggle("on", st.flipH);
+        flipVBtn.classList.toggle("on", st.flipV);
+        resetBtn.disabled = G.busy || !isModified();
+        viewCropBtn.classList.toggle("on", !inPrev);
+        viewPrevBtn.classList.toggle("on", inPrev);
+
+        if (inPrev) drawLivePreview();
+        else { cancelAnimationFrame(prevRaf); layoutViewport(); }
+      };
+
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (st.view === "crop") layoutViewport(); }).observe(area);
+      if (mediaEl.tagName === "VIDEO") {
+        for (const evName of ["play", "seeked", "loadeddata", "timeupdate"]) {
+          mediaEl.addEventListener(evName, () => { if (st.view === "preview") drawLivePreview(); });
+        }
+      }
+
+      // Eyedropper click handler on viewport
+      viewport.addEventListener("pointerdown", (ev) => {
+        if (!st.pickCb || !st.rawW) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const r = viewport.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(0.999, (ev.clientX - r.left) / Math.max(1, r.width)));
+        const ny = Math.max(0, Math.min(0.999, (ev.clientY - r.top) / Math.max(1, r.height)));
+        const sampleC = document.createElement("canvas");
+        sampleC.width = 160; sampleC.height = 160;
+        const sctx = sampleC.getContext("2d", { willReadFrequently: true });
+        WAAS.drawStickerFrame(sctx, mediaEl, 160, { mode: "stretch", crop: { x: 0, y: 0, w: 1, h: 1 }, rot: st.rot, flipH: st.flipH, flipV: st.flipV });
+        const sx = Math.max(1, Math.min(158, Math.round(nx * 159)));
+        const sy = Math.max(1, Math.min(158, Math.round(ny * 159)));
+        const data = sctx.getImageData(sx - 1, sy - 1, 3, 3).data;
+        let rr = 0, gg = 0, bb = 0;
+        for (let i = 0; i < data.length; i += 4) { rr += data[i]; gg += data[i + 1]; bb += data[i + 2]; }
+        const hex = rgbToHex(rr / 9, gg / 9, bb / 9);
+        const cb = st.pickCb;
+        st.pickCb = null;
+        syncUI();
+        cb(hex);
+      }, true);
+
+      // 8-handle & interior pan pointer dragging
+      let drag = null;
+      cropBox.addEventListener("pointerdown", (ev) => {
+        if (G.busy || st.pickCb || !st.rawW) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const dir = (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-dir")) || "move";
+        const r = viewport.getBoundingClientRect();
+        drag = {
+          dir,
+          rect: r,
+          startX: (ev.clientX - r.left) / Math.max(1, r.width),
+          startY: (ev.clientY - r.top) / Math.max(1, r.height),
+          orig: { ...st.crop },
+        };
+        cropBox.classList.add("dragging");
+        try { cropBox.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+
+      cropBox.addEventListener("pointermove", (ev) => {
+        if (!drag) return;
+        const r = drag.rect;
+        const mx = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+        const my = Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)));
+        const o = drag.orig;
+        const nr = normRatio();
+
+        if (drag.dir === "move") {
+          const dx = mx - drag.startX;
+          const dy = my - drag.startY;
+          st.crop.x = Math.max(0, Math.min(1 - o.w, o.x + dx));
+          st.crop.y = Math.max(0, Math.min(1 - o.h, o.y + dy));
+        } else if (!nr) {
+          let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+          if (drag.dir.includes("w")) x0 = Math.max(0, Math.min(x1 - MIN_C, mx));
+          if (drag.dir.includes("e")) x1 = Math.min(1, Math.max(x0 + MIN_C, mx));
+          if (drag.dir.includes("n")) y0 = Math.max(0, Math.min(y1 - MIN_C, my));
+          if (drag.dir.includes("s")) y1 = Math.min(1, Math.max(y0 + MIN_C, my));
+          st.crop = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        } else {
+          // Locked aspect ratio (1:1, 4:3, 3:4 in pixel coordinates)
+          const d = drag.dir;
+          if (d.length === 2) {
+            const signX = d.includes("e") ? 1 : -1;
+            const signY = d.includes("s") ? 1 : -1;
+            const ax = signX > 0 ? o.x : o.x + o.w;
+            const ay = signY > 0 ? o.y : o.y + o.h;
+            const maxW = signX > 0 ? 1 - ax : ax;
+            const maxH = signY > 0 ? 1 - ay : ay;
+            const rawW = Math.max(MIN_C, signX * (mx - ax));
+            const rawH = Math.max(MIN_C, signY * (my - ay));
+            let w = (rawW + rawH * nr) / 2;
+            let h = w / nr;
+            const cap = Math.min(maxW / w, maxH / h);
+            if (cap < 1) { w *= cap; h *= cap; }
+            if (w >= MIN_C * 0.8 && h >= MIN_C * 0.8) {
+              st.crop = { x: signX > 0 ? ax : ax - w, y: signY > 0 ? ay : ay - h, w, h };
+            }
+          } else if (d === "e" || d === "w") {
+            const signX = d === "e" ? 1 : -1;
+            const ax = signX > 0 ? o.x : o.x + o.w;
+            const cy = o.y + o.h / 2;
+            const maxW = Math.min(signX > 0 ? 1 - ax : ax, nr);
+            let w = Math.max(MIN_C, Math.min(maxW, signX * (mx - ax)));
+            let h = w / nr;
+            if (h > 1) { h = 1; w = h * nr; }
+            const y = Math.max(0, Math.min(1 - h, cy - h / 2));
+            st.crop = { x: signX > 0 ? ax : ax - w, y, w, h };
+          } else {
+            const signY = d === "s" ? 1 : -1;
+            const ay = signY > 0 ? o.y : o.y + o.h;
+            const cx = o.x + o.w / 2;
+            const maxH = Math.min(signY > 0 ? 1 - ay : ay, 1 / nr);
+            let h = Math.max(MIN_C, Math.min(maxH, signY * (my - ay)));
+            let w = h * nr;
+            if (w > 1) { w = 1; h = w / nr; }
+            const x = Math.max(0, Math.min(1 - w, cx - w / 2));
+            st.crop = { x, y: signY > 0 ? ay : ay - h, w, h };
+          }
+        }
+        layoutViewport();
+        notify();
+      });
+
+      const finishDrag = () => {
+        if (!drag) return;
+        drag = null;
+        cropBox.classList.remove("dragging");
+        syncUI();
+      };
+      cropBox.addEventListener("pointerup", finishDrag);
+      cropBox.addEventListener("pointercancel", finishDrag);
+
+      const getTransform = () => ({
+        crop: { ...st.crop },
+        rot: st.rot,
+        flipH: st.flipH,
+        flipV: st.flipV,
+      });
+      const notify = () => { if (onChange) onChange(getTransform()); };
+
+      return {
+        el,
+        setSourceDims(w, h, resetCrop = false) {
+          st.rawW = w || 0; st.rawH = h || 0;
+          if (resetCrop) {
+            st.crop = { x: 0, y: 0, w: 1, h: 1 };
+            st.rot = 0; st.flipH = false; st.flipV = false;
+            if (st.aspect !== "free") applyAspectLock();
+          }
+          syncUI();
+        },
+        clear() {
+          cancelAnimationFrame(prevRaf);
+          st.rawW = 0; st.rawH = 0; st.pickCb = null;
+          st.crop = { x: 0, y: 0, w: 1, h: 1 }; st.rot = 0; st.flipH = false; st.flipV = false;
+        },
+        bindStyleGetter(fn) { st.styleGetter = fn; },
+        redrawPreview() { if (st.view === "preview") drawLivePreview(); },
+        startColorPick(cb) { st.view = "crop"; st.pickCb = cb; syncUI(); },
+        getCroppedDims() {
+          const { ow, oh } = orientedDims();
+          return { w: Math.round(st.crop.w * ow), h: Math.round(st.crop.h * oh) };
+        },
+        getTransform,
+        refresh() {
+          [...aspectBtns, rotBtn, flipHBtn, flipVBtn, viewCropBtn, viewPrevBtn].forEach((b) => (b.disabled = G.busy));
+          resetBtn.disabled = G.busy || !isModified();
+          if (st.view === "preview") drawLivePreview();
+          else layoutViewport();
+        },
+      };
+    }
+
     // ------------------------------------------------------------ Media Trimmer
-    function makeTrimmer(kind) {
+    function makeTrimmer(kind, { onTransformChange } = {}) {
       const isVideo = kind === "video";
       const media = isVideo ? h("video", { playsInline: true, preload: "auto" }) : h("audio", { preload: "auto" });
+      const vStage = isVideo ? makeVisualStage({ mediaEl: media, isAnimated: false, onChange: onTransformChange }) : null;
+
       const wave = h("canvas");
       const dimL = h("div", { class: "dim-l" });
       const dimR = h("div", { class: "dim-r" });
@@ -701,32 +1100,6 @@
         wave, dimL, dimR, selBar, ph, hS, hE, tip
       );
 
-      let stageWrap = null, sqBox = null, previewToggle = null;
-      let previewSquare = false, frameMode = "fit", frameCorner = "square", frameCropPos = "center";
-      let srcDims = { w: 0, h: 0 };
-
-      const updateStageStyle = () => {
-        if (!stageWrap || !sqBox) return;
-        stageWrap.classList.toggle("sq", previewSquare);
-        sqBox.className = "stage-sq-box"
-          + (previewSquare ? " framed" : "")
-          + (previewSquare && frameMode === "crop" ? " crop" : "")
-          + (previewSquare && frameMode === "blur" ? " blur-mode" : "")
-          + (previewSquare && frameCorner !== "square" ? " " + frameCorner : "");
-        sqBox.style.width = previewSquare ? "" : "100%";
-        media.style.objectPosition = previewSquare && frameMode === "crop" ? objectPosFor(frameCropPos, srcDims.w, srcDims.h) : "50% 50%";
-        if (previewToggle) previewToggle.textContent = previewSquare ? "1:1 Frame" : "Full Video";
-      };
-
-      if (isVideo) {
-        sqBox = h("div", { class: "stage-sq-box", style: "width:100%" }, media);
-        previewToggle = h("button", {
-          class: "stage-badge", textContent: "Full Video", title: "Toggle 1:1 sticker frame preview",
-          onclick: () => { previewSquare = !previewSquare; updateStageStyle(); },
-        });
-        stageWrap = h("div", { class: "stage-wrap" }, sqBox, previewToggle);
-      }
-
       const tLeft = h("span"), tMid = h("span", { class: "tabular", style: "font-weight:650;color:var(--accent)" }), tRight = h("span");
       const playSegBtn = h("button", { class: "sec", textContent: "Play" });
       const playCurBtn = h("button", { class: "sec sm", textContent: "From Cursor" });
@@ -738,7 +1111,7 @@
       const startCur = h("button", { class: "sec sm", textContent: "In", title: "Set start to cursor (I)" });
       const endCur = h("button", { class: "sec sm", textContent: "Out", title: "Set end to cursor (O)" });
 
-      const t = { start: 0, end: 0, playhead: 0, stopAt: null, dur: 0, offset: 0, url: null, peaks: null, peakMax: 1, muted: false, loop: false, playing: false, previewGain: 1 };
+      const t = { start: 0, end: 0, playhead: 0, stopAt: null, dur: 0, offset: 0, url: null, peaks: null, peakMax: 1, muted: false, loop: false, playing: false, previewGain: 1, speed: 1 };
       const listeners = new Set();
       const emit = () => listeners.forEach((fn) => fn());
 
@@ -761,7 +1134,7 @@
 
       const mkStep = (txt, title, fn) => h("button", { class: "sec icon", textContent: txt, title, onclick: fn });
       const el = h("div", null,
-        isVideo ? stageWrap : h("div", { style: "display:none" }, media),
+        isVideo ? vStage.el : h("div", { style: "display:none" }, media),
         track,
         h("div", { class: "times" }, tLeft, tMid, tRight),
         h("div", { class: "row tight" }, playSegBtn, playCurBtn, playEndBtn, loopBtn, ...presetBtns, curLbl),
@@ -783,7 +1156,8 @@
         hE.style.left = ePct + "%";
         ph.style.left = pct(t.playhead) + "%";
         tLeft.textContent = "0.00 s";
-        tMid.textContent = t.dur ? fmtT(t.end - t.start) : "";
+        const selLen = t.end - t.start;
+        tMid.textContent = t.dur ? (Math.abs(t.speed - 1) > 0.01 ? `${fmtT(selLen)} (${fmtT(selLen / t.speed)} @ ${t.speed}×)` : fmtT(selLen)) : "";
         tRight.textContent = fmtT(t.dur);
         curLbl.textContent = fmtT(t.playhead);
         playSegBtn.textContent = t.playing ? "Pause" : "Play";
@@ -896,7 +1270,7 @@
         if (!t.playing || !waNode) return;
         const ctx = getAudioCtx();
         if (!ctx) return stop();
-        t.playhead = Math.min(t.dur, waOffsetStart + Math.max(0, ctx.currentTime - waCtxStart));
+        t.playhead = Math.min(t.dur, waOffsetStart + Math.max(0, ctx.currentTime - waCtxStart) * t.speed);
         if (t.playhead >= waStopAt - 0.015) {
           if (t.loop) { playWebAudio(t.start, t.end); return; }
           t.playhead = waStopAt; stop(); return;
@@ -916,6 +1290,7 @@
         const gainNode = ctx.createGain();
         gainNode.gain.value = t.previewGain;
         src.buffer = audioBuf;
+        src.playbackRate.value = t.speed;
         src.connect(gainNode);
         gainNode.connect(ctx.destination);
         waNode = src; waGain = gainNode;
@@ -978,6 +1353,7 @@
         t.stopAt = to; t.playing = true; t.playhead = from;
         media.muted = muted;
         media.volume = Math.max(0, Math.min(1, t.previewGain));
+        media.playbackRate = t.speed;
         seeking = false; pendingSeek = null;
         layout();
         await waitSeek(t.offset + from);
@@ -1005,34 +1381,40 @@
       playEndBtn.addEventListener("click", () => toggleRange(Math.max(t.start, t.end - 2), t.end));
 
       const load = (file, { duration, offset = 0, peaks = null, peakMax = 1, width = 0, height = 0 }) => {
-        stop(); audioBuf = null; srcDims = { w: width, h: height };
+        stop(); audioBuf = null;
         if (t.url) URL.revokeObjectURL(t.url);
         t.url = URL.createObjectURL(file);
         Object.assign(t, { dur: duration, offset, start: 0, end: Math.min(duration, DEFAULT_LEN), playhead: 0, peaks, peakMax });
-        media.addEventListener("loadeddata", () => seekTo(0), { once: true });
+        media.addEventListener("loadeddata", () => { seekTo(0); if (vStage) vStage.redrawPreview(); }, { once: true });
         media.src = t.url;
         media.load();
+        if (vStage) vStage.setSourceDims(width, height, true);
         if (WAAS.decodeAudioFile) WAAS.decodeAudioFile(file).then((buf) => { if (t.url) audioBuf = buf; }).catch(() => {});
-        updateStageStyle();
         changed();
         requestAnimationFrame(drawWave);
       };
 
       const clear = () => {
-        stop(); audioBuf = null; srcDims = { w: 0, h: 0 };
+        stop(); audioBuf = null;
         if (t.url) URL.revokeObjectURL(t.url);
         t.url = null; media.removeAttribute("src");
         try { media.load(); } catch (e) {}
+        if (vStage) vStage.clear();
         Object.assign(t, { dur: 0, start: 0, end: 0, playhead: 0, peaks: null });
         changed(); drawWave();
       };
 
       layout();
       return {
-        el, media, load, clear, stop, play, seekTo, setStart, setEnd, layout, drawWave,
+        el, media, stage: vStage, load, clear, stop, play, seekTo, setStart, setEnd, layout, drawWave,
         setWaveform: (peaks, peakMax = 1) => { t.peaks = peaks; t.peakMax = peakMax || 1; requestAnimationFrame(drawWave); },
         setPreviewGain: (g) => { t.previewGain = g; if (waGain) waGain.gain.value = g; if (!media.paused) media.volume = Math.max(0, Math.min(1, g)); },
-        setFramePreview: (mode, corner, cropPos = "center") => { frameMode = mode; frameCorner = corner; frameCropPos = cropPos; updateStageStyle(); },
+        setPlaybackSpeed: (sp) => {
+          t.speed = Math.max(0.5, Math.min(2, +sp || 1));
+          if (!media.paused) media.playbackRate = t.speed;
+          if (waNode) waNode.playbackRate.value = t.speed;
+          layout();
+        },
         onStop: (fn) => { onStopCb = fn; },
         onChange: (fn) => listeners.add(fn),
         toggleSelection: () => { if (t.dur) toggleRange(t.start, t.end); },
@@ -1052,10 +1434,8 @@
       const el = h("section", { class: "off" }, h("h3", null, badge, title), ...body);
       return {
         el,
-        setState(enabled, done) {
+        setState(enabled) {
           el.classList.toggle("off", !enabled);
-          el.classList.toggle("done", !!done && enabled);
-          badge.textContent = done && enabled ? "✓" : String(n);
         },
       };
     }
@@ -1101,62 +1481,219 @@
       };
     }
 
-    // ------------------------------------------------------------ Style, Audio FX & Quality
-    function makeFormat({ getParams, getDims, grid = true, sync = true, still = false, defaultFade = false, onFrameStyle, onGainChange, extras = [] }) {
-      const f = { mode: "fit", corner: "square", cropPos: "center", gain: 1, normalize: false, fade: defaultFade, an: null, anKey: null, sel: null };
+    // ------------------------------------------------------------ Style, Studio FX, Audio & Quality
+    function makeFormat({
+      getParams,
+      getStage,
+      grid = true,
+      sync = true,
+      still = false,
+      motion = true,
+      speedAffectsAudio = false,
+      defaultFade = 8,
+      onGainChange,
+      onSpeedChange,
+      extras = [],
+    }) {
+      const f = {
+        mode: "fit",       // "fit" | "fill" | "blur" | "color" | "stretch"
+        bgColor: "#111b21",
+        corner: "square",  // "square" | "rounded" | "squircle" | "circle"
+        cropPos: "center",
+        borderWidth: 0,    // 0 | 0.016 | 0.03 | 0.045
+        borderColor: "#ffffff",
+        pad: 0,            // 0 .. 0.16
+        chromaOn: false,
+        chromaColor: "#00ff00",
+        chromaSim: 0.22,
+        chromaSmooth: 0.08,
+        brightness: 100,
+        contrast: 100,
+        saturate: 100,
+        capText: "",
+        capPos: "bottom",
+        capStyle: "outline",
+        capSize: "m",
+        speed: 1,
+        loopMode: "normal", // "normal" | "pingpong" | "reverse"
+        gain: 1,
+        normalize: false,
+        fadeMs: defaultFade, // 0 | 8 | 180
+        preset: "auto",      // "auto" | "max-res" | "max-fps" | "balanced" | "compact" | "custom"
+        customSide: 512,
+        customFps: 20,
+        maxBytes: 1_000_000,
+        openDrawer: null,    // "caption" | "chroma" | "filters" | "motion" | null
+        an: null,
+        anKey: null,
+        showTable: false,
+      };
 
-      const mkSeg = (items, getCur, onPick) => {
+      const styleChanged = () => {
+        const stg = getStage ? getStage() : null;
+        if (stg) stg.redrawPreview();
+        api.onUpdate();
+      };
+
+      const mkSeg = (items, getCur, onPick, cls = "seg") => {
         const btns = items.map(([val, label]) =>
           h("button", {
             textContent: label, class: getCur() === val ? "on" : "",
-            onclick: () => { onPick(val); refreshSeg(); notifyFrame(); api.onUpdate(); },
+            onclick: () => { onPick(val); refreshSeg(); styleChanged(); },
           })
         );
         const refreshSeg = () => btns.forEach((b, i) => b.classList.toggle("on", getCur() === items[i][0]));
-        return { el: h("span", { class: "seg" }, btns), btns, refreshSeg };
+        return { el: h("span", { class: cls }, btns), btns, refreshSeg };
       };
 
-      const notifyFrame = () => { if (onFrameStyle) onFrameStyle(f.mode, f.corner, f.cropPos); };
-      const modeSeg = mkSeg([["fit", "Fit"], ["crop", "Crop"], ["blur", "Blur"]], () => f.mode, (v) => (f.mode = v));
-      const cornerSeg = mkSeg([["square", "Square"], ["rounded", "Rounded"], ["circle", "Circle"]], () => f.corner, (v) => (f.corner = v));
-      const cropSeg = mkSeg([["start", "Top"], ["center", "Center"], ["end", "Bottom"]], () => f.cropPos, (v) => (f.cropPos = v));
-      const cropLbl = h("span", { class: "opt-lbl", style: "display:none" }, "Crop");
-      const cropWrap = h("div", { style: "display:none" }, cropSeg.el);
+      // 1. Layout & Shape
+      const modeSeg = mkSeg([["fit", "Fit"], ["fill", "Fill"], ["blur", "Blur"], ["color", "Color"], ["stretch", "Stretch"]], () => f.mode, (v) => (f.mode = v));
+      const bgColorInp = h("input", { type: "color", value: f.bgColor, title: "Background fill color", style: "display:none", oninput: () => { f.bgColor = bgColorInp.value; styleChanged(); } });
+      const alignSeg = mkSeg([["start", "Top"], ["center", "Center"], ["end", "Bottom"]], () => f.cropPos, (v) => (f.cropPos = v), "seg sm");
+      const cornerSeg = mkSeg([["square", "Square"], ["rounded", "Rounded"], ["squircle", "Squircle"], ["circle", "Circle"]], () => f.corner, (v) => (f.corner = v));
 
-      // Audio row
+      // 2. Outline & Padding
+      const borderSeg = mkSeg([[0, "None"], [0.016, "Thin"], [0.03, "Medium"], [0.046, "Bold"]], () => f.borderWidth, (v) => (f.borderWidth = v));
+      const borderColorInp = h("input", { type: "color", value: f.borderColor, title: "Outline color", style: "display:none", oninput: () => { f.borderColor = borderColorInp.value; styleChanged(); } });
+      const padVal = h("span", { class: "tabular muted", style: "min-width:28px" }, "0%");
+      const padSlider = h("input", {
+        type: "range", min: 0, max: 16, step: 1, value: 0, style: "width:74px", title: "Canvas margin / padding",
+        oninput: () => { f.pad = +padSlider.value / 100; padVal.textContent = padSlider.value + "%"; styleChanged(); },
+      });
+
+      // 3. Expandable Studio FX Drawers (Caption, Remove BG, Filters, Motion)
+      const toggleDrawer = (id) => { f.openDrawer = f.openDrawer === id ? null : id; styleChanged(); };
+      const capChip = h("button", { class: "chip", textContent: "+ Caption", onclick: () => { toggleDrawer("caption"); if (f.openDrawer === "caption") capInp.focus(); } });
+      const chromaChip = h("button", { class: "chip", textContent: "+ Remove BG", onclick: () => toggleDrawer("chroma") });
+      const filterChip = h("button", { class: "chip", textContent: "+ Filters", onclick: () => toggleDrawer("filters") });
+      const motionChip = h("button", { class: "chip", textContent: "+ Motion", style: motion ? "" : "display:none", onclick: () => toggleDrawer("motion") });
+
+      // Drawer A: Caption
+      const capInp = h("input", {
+        type: "text", maxLength: 120, placeholder: "Sticker text overlay…", class: "grow",
+        oninput: () => { f.capText = capInp.value; styleChanged(); },
+      });
+      const capClearBtn = h("button", { class: "sec sm", textContent: "Clear", onclick: () => { f.capText = ""; capInp.value = ""; styleChanged(); } });
+      const capPosSeg = mkSeg([["top", "Top"], ["mid", "Middle"], ["bottom", "Bottom"]], () => f.capPos, (v) => (f.capPos = v), "seg sm");
+      const capStyleSeg = mkSeg([["outline", "Outline"], ["yellow", "Yellow"], ["box", "Dark Box"]], () => f.capStyle, (v) => (f.capStyle = v), "seg sm");
+      const capSizeSeg = mkSeg([["s", "S"], ["m", "M"], ["l", "L"]], () => f.capSize, (v) => (f.capSize = v), "seg sm");
+      const capDrawer = h("div", { class: "fx-drawer", style: "display:none" },
+        h("div", { class: "fx-line" }, capInp, capClearBtn),
+        h("div", { class: "fx-line" }, h("span", { class: "fx-lbl" }, "Position"), capPosSeg.el, h("span", { class: "fx-lbl" }, "Style"), capStyleSeg.el, h("span", { class: "fx-lbl" }, "Size"), capSizeSeg.el)
+      );
+
+      // Drawer B: Remove BG (Chroma / Color Key)
+      const setChromaPreset = (on, col) => {
+        f.chromaOn = on;
+        if (col) { f.chromaColor = col; chromaColorInp.value = col; }
+        styleChanged();
+      };
+      const chOffBtn = h("button", { textContent: "Off", onclick: () => setChromaPreset(false) });
+      const chGreenBtn = h("button", { textContent: "Green", onclick: () => setChromaPreset(true, "#00ff00") });
+      const chWhiteBtn = h("button", { textContent: "White", onclick: () => setChromaPreset(true, "#ffffff") });
+      const chBlackBtn = h("button", { textContent: "Black", onclick: () => setChromaPreset(true, "#000000") });
+      const chSeg = h("span", { class: "seg sm" }, chOffBtn, chGreenBtn, chWhiteBtn, chBlackBtn);
+      const chromaColorInp = h("input", {
+        type: "color", value: f.chromaColor, title: "Key color to remove",
+        oninput: () => { f.chromaOn = true; f.chromaColor = chromaColorInp.value; styleChanged(); },
+      });
+      const pickFrameBtn = h("button", {
+        class: "sec sm", textContent: "Pick on Frame",
+        onclick: () => {
+          const stg = getStage ? getStage() : null;
+          if (!stg) return;
+          stg.startColorPick((hex) => { f.chromaOn = true; f.chromaColor = hex; chromaColorInp.value = hex; styleChanged(); });
+        },
+      });
+      const simVal = h("span", { class: "tabular muted" }, "22%");
+      const simSlider = h("input", {
+        type: "range", min: 4, max: 55, step: 1, value: 22, style: "width:84px",
+        oninput: () => { f.chromaOn = true; f.chromaSim = +simSlider.value / 100; simVal.textContent = simSlider.value + "%"; styleChanged(); },
+      });
+      const smVal = h("span", { class: "tabular muted" }, "8%");
+      const smSlider = h("input", {
+        type: "range", min: 1, max: 25, step: 1, value: 8, style: "width:70px",
+        oninput: () => { f.chromaOn = true; f.chromaSmooth = +smSlider.value / 100; smVal.textContent = smSlider.value + "%"; styleChanged(); },
+      });
+      const chromaDrawer = h("div", { class: "fx-drawer", style: "display:none" },
+        h("div", { class: "fx-line" }, h("span", { class: "fx-lbl" }, "Key"), chSeg, chromaColorInp, pickFrameBtn),
+        h("div", { class: "fx-line" }, h("span", { class: "fx-lbl" }, "Tolerance"), simSlider, simVal, h("span", { class: "fx-lbl" }, "Softness"), smSlider, smVal)
+      );
+
+      // Drawer C: Filters
+      const brVal = h("span", { class: "tabular muted" }, "100%");
+      const brSlider = h("input", { type: "range", min: 50, max: 150, step: 5, value: 100, style: "width:74px", oninput: () => { f.brightness = +brSlider.value; brVal.textContent = f.brightness + "%"; styleChanged(); } });
+      const ctVal = h("span", { class: "tabular muted" }, "100%");
+      const ctSlider = h("input", { type: "range", min: 50, max: 150, step: 5, value: 100, style: "width:74px", oninput: () => { f.contrast = +ctSlider.value; ctVal.textContent = f.contrast + "%"; styleChanged(); } });
+      const saVal = h("span", { class: "tabular muted" }, "100%");
+      const saSlider = h("input", { type: "range", min: 0, max: 200, step: 10, value: 100, style: "width:74px", oninput: () => { f.saturate = +saSlider.value; saVal.textContent = f.saturate + "%"; styleChanged(); } });
+      const fltResetBtn = h("button", {
+        class: "sec sm", textContent: "Reset",
+        onclick: () => {
+          f.brightness = f.contrast = f.saturate = 100;
+          brSlider.value = ctSlider.value = saSlider.value = 100;
+          brVal.textContent = ctVal.textContent = saVal.textContent = "100%";
+          styleChanged();
+        },
+      });
+      const filterDrawer = h("div", { class: "fx-drawer", style: "display:none" },
+        h("div", { class: "fx-line" },
+          h("span", { class: "fx-lbl" }, "Bright"), brSlider, brVal,
+          h("span", { class: "fx-lbl" }, "Contrast"), ctSlider, ctVal,
+          h("span", { class: "fx-lbl" }, "Color"), saSlider, saVal,
+          fltResetBtn
+        )
+      );
+
+      // Drawer D: Motion (Speed & Loop)
+      const speedSeg = mkSeg(
+        [[0.5, "0.5×"], [0.75, "0.75×"], [1, "1×"], [1.25, "1.25×"], [1.5, "1.5×"], [2, "2×"]],
+        () => f.speed,
+        (v) => { f.speed = v; if (onSpeedChange) onSpeedChange(v); },
+        "seg sm"
+      );
+      const loopSeg = mkSeg([["normal", "Normal"], ["pingpong", "Boomerang"], ["reverse", "Reverse"]], () => f.loopMode, (v) => (f.loopMode = v), "seg sm");
+      const motionDrawer = h("div", { class: "fx-drawer", style: "display:none" },
+        h("div", { class: "fx-line" }, h("span", { class: "fx-lbl" }, "Speed"), speedSeg.el, h("span", { class: "fx-lbl" }, "Motion"), loopSeg.el)
+      );
+
+      // 4. Audio Row
       const gainVal = h("span", { class: "tabular", style: "font-size:12px;font-weight:700;min-width:36px" }, "100%");
       const gainSlider = h("input", {
-        type: "range", min: 50, max: 250, step: 5, value: 100, style: "width:104px", title: "Volume (double-click to reset)",
+        type: "range", min: 50, max: 250, step: 5, value: 100, style: "width:96px", title: "Volume (double-click to reset)",
         oninput: () => { f.gain = +gainSlider.value / 100; gainVal.textContent = gainSlider.value + "%"; if (onGainChange) onGainChange(f.gain); api.onUpdate(); },
         ondblclick: () => { gainSlider.value = 100; f.gain = 1; gainVal.textContent = "100%"; if (onGainChange) onGainChange(1); api.onUpdate(); },
       });
       const normBtn = h("button", { class: "chip", textContent: "Normalize", title: "Boost quiet audio safely without clipping", onclick: () => { f.normalize = !f.normalize; normBtn.classList.toggle("on", f.normalize); api.onUpdate(); } });
-      const fadeBtn = h("button", { class: "chip" + (f.fade ? " on" : ""), textContent: "Edge Fade", title: "8 ms fade at start and end to avoid clicks", onclick: () => { f.fade = !f.fade; fadeBtn.classList.toggle("on", f.fade); api.onUpdate(); } });
+      const fadeSeg = mkSeg([[0, "No Fade"], [8, "Click-free"], [180, "Smooth"]], () => f.fadeMs, (v) => (f.fadeMs = v), "seg sm");
 
-      // Quality Presets & Matrix
-      const calcBtn = h("button", { class: "sec", textContent: "Analyze Quality Options" });
-      const calcInfo = h("span", { class: "muted grow" });
-      const staleLbl = h("div", { class: "stale", style: "display:none" }, "Clip or framing changed. Re-analyze or click Create to update.");
-      const calcBarIn = h("div");
-      const calcBar = h("div", { class: "bar", style: "display:none" }, calcBarIn);
-      const qWrap = h("div", { class: "q-wrap", style: "display:none" });
-      const presetsHost = h("div", { class: "q-presets" });
-      const qDot = h("span", { class: "q-dot" });
-      const selLbl = h("span");
-      let showMatrix = false;
-      const toggleMatrixBtn = h("button", {
-        class: "sec sm", textContent: "Custom Matrix ▾",
-        onclick: () => { showMatrix = !showMatrix; matrixCard.style.display = showMatrix ? "" : "none"; toggleMatrixBtn.textContent = showMatrix ? "Hide Matrix ▴" : "Custom Matrix ▾"; },
-      });
-      const qBar = h("div", { class: "q-bar" }, h("div", { class: "q-bar-info" }, qDot, selLbl), toggleMatrixBtn);
-      const gridHost = h("div");
-      const legend = h("div", { class: "legend" },
-        h("span", null, h("i", { style: "background:var(--ok-bg);border:1px solid var(--ok)" }), "Fits"),
-        h("span", null, h("i", { style: "background:var(--warn-bg);border:1px solid var(--warn)" }), "Lower quality"),
-        h("span", null, "★ Auto · est. KB")
+      // 5. Clean Output Quality Selector (Zero bloated cards, always interactive)
+      const presetSeg = mkSeg(
+        [["auto", "Auto"], ["max-res", "Max Res"], ["max-fps", "Max FPS"], ["balanced", "Balanced"], ["compact", "Compact"], ["custom", "Custom"]],
+        () => f.preset,
+        (v) => { f.preset = v; renderEstimate(); },
+        "seg"
       );
-      const matrixCard = h("div", { class: "q-matrix-card", style: "display:none" }, gridHost, legend);
-      qWrap.append(presetsHost, qBar, matrixCard);
+      const estBtn = h("button", { class: "sec sm", textContent: "Check Sizes", title: "Estimate file sizes across resolutions and frame rates" });
+
+      const sideSeg = mkSeg([[512, "512"], [384, "384"], [320, "320"], [256, "256"], [192, "192"]], () => f.customSide, (v) => { f.customSide = v; renderEstimate(); }, "seg sm");
+      const fpsSeg = mkSeg([[30, "30"], [25, "25"], [20, "20"], [15, "15"], [12, "12"], [8, "8"]], () => f.customFps, (v) => { f.customFps = v; renderEstimate(); }, "seg sm");
+      const limitSeg = mkSeg([[1_000_000, "1 MB"], [500_000, "500 KB"], [300_000, "300 KB"]], () => f.maxBytes, (v) => { f.maxBytes = v; renderEstimate(); }, "seg sm");
+      const customSub = h("div", { class: "q-sub", style: "display:none" },
+        h("span", { class: "vstage-grp" }, h("span", { class: "fx-lbl" }, "Size"), sideSeg.el),
+        h("span", { class: "vstage-grp" }, h("span", { class: "fx-lbl" }, "FPS"), fpsSeg.el),
+        h("span", { class: "vstage-grp" }, h("span", { class: "fx-lbl" }, "Limit"), limitSeg.el)
+      );
+
+      const estText = h("span");
+      const tableToggleBtn = h("button", {
+        class: "sec sm", textContent: "Size Table ▾",
+        onclick: () => { f.showTable = !f.showTable; tableWrap.style.display = f.showTable ? "" : "none"; tableToggleBtn.textContent = f.showTable ? "Hide Table ▴" : "Size Table ▾"; },
+      });
+      const estRow = h("div", { class: "q-est-row", style: "display:none" }, estText, tableToggleBtn);
+      const calcBarIn = h("div");
+      const calcBar = h("div", { class: "bar", style: "display:none;grid-column:2;margin-top:0" }, calcBarIn);
+      const tableWrap = h("div", { class: "q-table-wrap", style: "display:none" });
 
       // Advanced
       const syncNum = h("input", { type: "number", min: 0, max: 1000, step: 10, value: store.get("waas-sync-ms", 0) });
@@ -1182,178 +1719,253 @@
       advRows.push(h("label", { class: "chk" }, autoGateChk, h("span", null, "Auto-enable sound sticker playback in WhatsApp Web")));
       const advanced = h("details", null, h("summary", null, "Advanced"), ...advRows);
 
+      const getStyleObj = () => {
+        const stg = getStage ? getStage() : null;
+        const tr = stg ? stg.getTransform() : { crop: { x: 0, y: 0, w: 1, h: 1 }, rot: 0, flipH: false, flipV: false };
+        return {
+          mode: f.mode,
+          bgColor: f.bgColor,
+          corner: f.corner,
+          cropPos: f.cropPos,
+          crop: tr.crop,
+          rot: tr.rot,
+          flipH: tr.flipH,
+          flipV: tr.flipV,
+          pad: f.pad,
+          borderWidth: f.borderWidth,
+          borderColor: f.borderColor,
+          chroma: f.chromaOn ? { enabled: true, color: f.chromaColor, similarity: f.chromaSim, smoothness: f.chromaSmooth } : null,
+          filters: { brightness: f.brightness, contrast: f.contrast, saturate: f.saturate },
+          caption: f.capText.trim() ? { text: f.capText.trim(), pos: f.capPos, style: f.capStyle, size: f.capSize } : null,
+        };
+      };
+
       const fileId = (x) => (x ? x.name + "|" + x.size + "|" + x.lastModified : "");
       const visualKey = () => {
         const p = getParams();
         if (!p) return null;
         const v = p.visual;
         const followsAudio = v.kind === "image" || p.fit !== "independent";
-        return JSON.stringify([v.kind, fileId(v.file), +(v.start || 0).toFixed(3), +(v.dur || 0).toFixed(3), followsAudio ? p.fit : "", followsAudio ? +p.audio.dur.toFixed(3) : "", f.mode, f.corner, f.mode === "crop" ? f.cropPos : ""]);
+        const aEff = p.audio.dur / (speedAffectsAudio ? f.speed : 1);
+        return JSON.stringify([
+          v.kind, fileId(v.file), +(v.start || 0).toFixed(3), +(v.dur || 0).toFixed(3),
+          followsAudio ? p.fit : "", followsAudio ? +aEff.toFixed(3) : "",
+          motion ? f.speed : 1, motion ? f.loopMode : "normal",
+          getStyleObj(),
+        ]);
       };
+      const qualitySelKey = () => JSON.stringify([f.preset, f.preset === "custom" ? f.customSide : 0, f.preset === "custom" ? f.customFps : 0, f.maxBytes]);
       const webpKey = () => {
         const vk = visualKey();
         if (!vk) return null;
-        return JSON.stringify([vk, f.sel, sync ? +syncNum.value || 0 : 0, still && stillChk.checked]);
+        return JSON.stringify([vk, qualitySelKey(), sync ? +syncNum.value || 0 : 0, still && stillChk.checked]);
       };
       const fullKey = () => {
         const p = getParams();
         if (!p) return null;
-        return JSON.stringify([webpKey(), fileId(p.audio.file), +p.audio.start.toFixed(3), +p.audio.dur.toFixed(3), api.options().audioOpts]);
+        return JSON.stringify([webpKey(), fileId(p.audio.file), +p.audio.start.toFixed(3), +p.audio.dur.toFixed(3), speedAffectsAudio ? f.speed : 1, api.options().audioOpts]);
       };
 
       const fresh = () => !!f.an && f.anKey === visualKey();
       const reset = () => {
         if (f.an) WAAS.release(f.an);
-        f.an = null; f.anKey = null; f.sel = null; showMatrix = false;
-        presetsHost.textContent = ""; gridHost.textContent = ""; selLbl.textContent = "";
-        matrixCard.style.display = "none"; toggleMatrixBtn.textContent = "Custom Matrix ▾";
-        qWrap.style.display = "none"; calcInfo.textContent = "";
+        f.an = null; f.anKey = null; f.showTable = false;
+        estRow.style.display = "none"; tableWrap.style.display = "none"; tableWrap.textContent = "";
+        tableToggleBtn.textContent = "Size Table ▾";
       };
 
-      const buildPresets = (an) => {
-        const usable = an.cells.filter((c) => c.state === "ok" || c.state === "low");
-        if (!usable.length) return [];
-        const okCells = usable.filter((c) => c.state === "ok");
-        const pool = okCells.length ? okCells : usable;
-        const picked = [], seen = new Set();
-        const add = (name, badge, cell) => {
-          if (!cell) return;
-          const id = cell.side + "x" + cell.fps;
-          if (seen.has(id)) return;
-          seen.add(id); picked.push({ name, badge, cell });
-        };
-        if (an.auto) add(an.auto.side === 512 && an.auto.fps >= 25 ? "Best Quality" : "Recommended", "★ Auto", an.auto);
-        add("Sharpest", "Max px", [...pool].sort((a, b) => b.side - a.side || b.fps - a.fps)[0]);
-        add("Smoothest", "Max fps", [...pool].sort((a, b) => b.fps - a.fps || b.side - a.side)[0]);
-        if (picked.length < 3) add("Balanced", "Medium", pool.find((c) => c.side === 384 && c.fps <= 20) || pool.find((c) => c.side === 320 && c.fps <= 20));
-        const rem = okCells.filter((c) => !seen.has(c.side + "x" + c.fps));
-        const compact = rem.filter((c) => c.side <= 256 && c.side >= 192 && c.fps >= 12 && c.fps <= 20).sort((a, b) => b.score - a.score)[0]
-          || rem.filter((c) => c.est <= 450000 && c.side >= 128).sort((a, b) => a.est - b.est)[0]
-          || pool.filter((c) => !seen.has(c.side + "x" + c.fps) && c.side >= 128).sort((a, b) => a.est - b.est)[0];
-        add("Compact", "Small", compact);
-        return picked.slice(0, 4);
-      };
+      const pickCurrentCell = (an) =>
+        WAAS.pickQualityCell(an, { preset: f.preset, side: f.customSide, fps: f.customFps, maxBytes: f.maxBytes });
 
-      const renderGrid = () => {
-        presetsHost.textContent = ""; gridHost.textContent = "";
-        const an = f.an;
-        if (!an) { qWrap.style.display = "none"; return; }
-        qWrap.style.display = "";
-
-        for (const p of buildPresets(an)) {
-          const c = p.cell;
-          const isSel = f.sel && f.sel.side === c.side && f.sel.fps === c.fps;
-          presetsHost.append(h("button", {
-            class: "q-card" + (isSel ? " sel" : ""),
-            onclick: () => { f.sel = { side: c.side, fps: c.fps }; renderGrid(); api.onUpdate(); },
-          },
-            h("div", { class: "q-card-top" }, h("span", { class: "q-name" }, p.name), h("span", { class: "q-badge" + (c.state === "low" ? " low" : "") }, p.badge)),
-            h("div", { class: "q-spec" }, `${c.side} px · ${c.fps} fps`),
-            h("div", { class: "q-size" }, `~${fmtB(c.est)}${c.state === "low" ? " · lower Q" : ""}`)
-          ));
+      function renderEstimate() {
+        tableWrap.textContent = "";
+        if (!f.an || !fresh()) {
+          estRow.style.display = "none";
+          tableWrap.style.display = "none";
+          return;
         }
-
-        const cur = f.sel && an.cells.find((x) => x.side === f.sel.side && x.fps === f.sel.fps);
+        const cur = pickCurrentCell(f.an);
+        estRow.style.display = "";
+        estText.textContent = "";
         if (cur) {
-          qDot.className = "q-dot" + (cur.state === "low" ? " low" : "");
-          selLbl.textContent = `${cur.side}×${cur.side} · ${cur.fps} fps · ~${fmtB(cur.est)}`;
+          const fallbackNote =
+            f.preset === "custom" && (cur.side !== f.customSide || cur.fps !== f.customFps)
+              ? ` (auto-fitted from ${f.customSide}px/${f.customFps}fps)`
+              : "";
+          estText.append(
+            "Estimated output: ",
+            h("strong", null, `${cur.side}×${cur.side} · ${cur.fps} fps · ~${fmtB(cur.est)}`),
+            fallbackNote
+          );
         } else {
-          qDot.className = "q-dot no";
-          selLbl.textContent = "Exceeds 1 MB. Shorten clip duration.";
+          estText.textContent = "Clip exceeds size limit. Shorten duration or raise speed.";
         }
 
-        const canCell = (s, fp) => { const x = an.cells.find((c) => c.side === s && c.fps === fp); return !!x && (x.state === "ok" || x.state === "low"); };
-        const sides = WAAS.limits.SIDES.filter((s) => WAAS.limits.FPS_LIST.some((fp) => canCell(s, fp)));
-        const fpsList = WAAS.limits.FPS_LIST.filter((fp) => sides.some((s) => canCell(s, fp)));
-        toggleMatrixBtn.style.display = sides.length && fpsList.length ? "" : "none";
-        if (!sides.length || !fpsList.length) { matrixCard.style.display = "none"; return; }
+        const safeLimit = Math.round(f.maxBytes * 0.91);
+        const visibleSides = [512, 384, 320, 256, 192, 128].filter((s) =>
+          f.an.cells.some((c) => c.side === s && c.state !== "out" && c.estMin <= safeLimit)
+        );
+        const visibleFps = [30, 25, 20, 15, 12, 10, 8].filter((fp) =>
+          visibleSides.some((s) => {
+            const c = f.an.cells.find((x) => x.side === s && x.fps === fp);
+            return c && c.state !== "out" && c.estMin <= safeLimit;
+          })
+        );
+        tableToggleBtn.style.display = visibleSides.length && visibleFps.length ? "" : "none";
+        if (!visibleSides.length || !visibleFps.length) { tableWrap.style.display = "none"; return; }
 
-        const thead = h("tr", null, h("th", { class: "side" }, "Size \\ FPS"), fpsList.map((x) => h("th", null, String(x))));
-        const rows = sides.map((side) => h("tr", null, h("th", { class: "side" }, side + " px"), fpsList.map((fps) => {
-          const c = an.cells.find((x) => x.side === side && x.fps === fps);
-          const isAuto = an.auto && an.auto.side === side && an.auto.fps === fps;
-          const isSel = f.sel && f.sel.side === side && f.sel.fps === fps;
-          const can = !!c && (c.state === "ok" || c.state === "low");
-          const label = !can ? "-" : (isAuto ? "★ " : "") + Math.round(c.est / 1000) + "K";
-          const title = !can ? "Exceeds 1 MB" : `~${fmtB(c.est)}${c.state === "low" ? " (lower quality)" : ""}`;
-          return h("td", null, h("button", {
-            class: (c ? c.state : "out") + (isSel ? " sel" : ""), textContent: label, title, disabled: !can,
-            onclick: () => { f.sel = { side, fps }; renderGrid(); api.onUpdate(); },
-          }));
-        })));
-        gridHost.append(h("table", { class: "grid" }, thead, rows));
-      };
+        const thead = h("tr", null, h("th", { class: "side" }, "px \\ fps"), visibleFps.map((x) => h("th", null, String(x))));
+        const rows = visibleSides.map((side) =>
+          h("tr", null,
+            h("th", { class: "side" }, String(side)),
+            visibleFps.map((fps) => {
+              const c = f.an.cells.find((x) => x.side === side && x.fps === fps);
+              const st = !c || c.state === "out" ? "out" : c.est <= safeLimit ? "ok" : c.estMin <= safeLimit ? "low" : "no";
+              const can = st === "ok" || st === "low";
+              const isSel = cur && cur.side === side && cur.fps === fps;
+              return h("td", null, h("button", {
+                class: st + (isSel ? " sel" : ""),
+                textContent: can ? Math.round(c.est / 1000) + " KB" : "—",
+                disabled: !can,
+                title: can ? `${side}×${side} @ ${fps} fps (~${fmtB(c.est)})` : "Exceeds size limit",
+                onclick: () => {
+                  f.preset = "custom";
+                  f.customSide = side;
+                  f.customFps = fps;
+                  presetSeg.refreshSeg();
+                  sideSeg.refreshSeg();
+                  fpsSeg.refreshSeg();
+                  renderEstimate();
+                  api.onUpdate();
+                },
+              }));
+            })
+          )
+        );
+        tableWrap.append(h("table", { class: "q-table" }, thead, rows));
+        tableWrap.style.display = f.showTable ? "" : "none";
+      }
 
       const runAnalyze = async (signal, extProgress, showOwnBar = true) => {
         const p = getParams();
         if (!p) throw new Error("Select media first.");
-        reset();
+        if (f.an) WAAS.release(f.an);
+        f.an = null; f.anKey = null;
         const k = visualKey();
+        const vParam = { ...p.visual, speed: motion ? f.speed : 1 };
+        const aParam = { ...p.audio, speed: speedAffectsAudio ? f.speed : 1 };
         const an = await WAAS.analyze({
-          ...p, mode: f.mode, corner: f.corner, cropPos: f.cropPos, signal,
+          ...p,
+          visual: vParam,
+          audio: aParam,
+          style: getStyleObj(),
+          speed: motion ? f.speed : 1,
+          loopMode: motion ? f.loopMode : "normal",
+          signal,
           onProgress: (txt, frac) => {
-            calcInfo.textContent = txt;
-            if (showOwnBar) api.setProgress(frac);
+            if (showOwnBar) { calcBar.style.display = frac > 0 && frac < 1 ? "" : "none"; calcBarIn.style.width = Math.round(frac * 100) + "%"; }
             if (extProgress) extProgress(txt, frac);
           },
         });
-        f.an = an; f.anKey = k; f.sel = an.auto ? { side: an.auto.side, fps: an.auto.fps } : null;
-        calcInfo.textContent = `Ready in ${(an.ms / 1000).toFixed(1)} s`;
-        renderGrid();
-        api.setProgress(0);
+        f.an = an; f.anKey = k;
+        calcBar.style.display = "none";
+        renderEstimate();
         return an;
       };
 
-      calcBtn.addEventListener("click", async () => {
+      estBtn.addEventListener("click", async () => {
         if (!getParams()) return;
-        api.onUpdate();
         try { await run("analyze", (signal) => runAnalyze(signal, null, true)); }
-        catch (e) { calcInfo.textContent = e.name === "AbortError" ? "Canceled." : "Error: " + e.message; }
-        api.setProgress(0);
+        catch (e) { if (e.name !== "AbortError") G.showToast("Estimate failed: " + e.message); }
+        calcBar.style.display = "none";
         api.onUpdate();
       });
 
-      const body = [
-        ...extras,
-        h("div", { class: "opt-grid" },
-          h("span", { class: "opt-lbl" }, "Framing"), modeSeg.el,
-          cropLbl, cropWrap,
-          h("span", { class: "opt-lbl" }, "Corners"), cornerSeg.el,
-          h("span", { class: "opt-lbl" }, "Audio"), h("div", { class: "row tight", style: "margin:0" }, gainSlider, gainVal, normBtn, fadeBtn)
-        ),
+      const gridChildren = [
+        h("span", { class: "opt-lbl" }, "Layout"), h("div", { class: "opt-row" }, modeSeg.el, bgColorInp, alignSeg.el),
+        h("span", { class: "opt-lbl" }, "Shape"), cornerSeg.el,
+        h("span", { class: "opt-lbl" }, "Outline"), h("div", { class: "opt-row" }, borderSeg.el, borderColorInp, h("span", { class: "fx-lbl", style: "margin-left:4px" }, "Pad"), padSlider, padVal),
+        h("span", { class: "opt-lbl" }, "Effects"), h("div", { class: "opt-row" }, capChip, chromaChip, filterChip, motionChip),
+        capDrawer, chromaDrawer, filterDrawer, motionDrawer,
+        h("span", { class: "opt-lbl" }, "Audio"), h("div", { class: "opt-row" }, gainSlider, gainVal, normBtn, fadeSeg.el),
       ];
-      if (grid) body.push(h("div", { class: "divider" }), h("div", { class: "row tight" }, calcBtn, calcInfo), calcBar, staleLbl, qWrap);
-      body.push(advanced);
+      if (grid) {
+        gridChildren.push(
+          h("span", { class: "opt-lbl" }, "Quality"), h("div", { class: "opt-row" }, presetSeg.el, estBtn),
+          customSub,
+          calcBar,
+          estRow,
+          tableWrap
+        );
+      }
+
+      const body = [...extras, h("div", { class: "opt-grid" }, ...gridChildren), advanced];
 
       const api = {
         body,
         onUpdate: () => {},
-        setProgress: (frac) => { calcBar.style.display = frac > 0 ? "" : "none"; calcBarIn.style.width = Math.round(frac * 100) + "%"; },
+        getStyleObj,
         refresh() {
           const has = !!getParams();
-          const dims = getDims ? getDims() : null;
-          const nonSquare = !!(dims && dims.w && dims.h && Math.abs(dims.w - dims.h) > 2);
-          const showCrop = f.mode === "crop" && nonSquare;
-          cropLbl.style.display = showCrop ? "" : "none";
-          cropWrap.style.display = showCrop ? "" : "none";
-          if (showCrop) {
-            const tall = dims.h > dims.w;
-            cropSeg.btns[0].textContent = tall ? "Top" : "Left";
-            cropSeg.btns[2].textContent = tall ? "Bottom" : "Right";
+          const stg = getStage ? getStage() : null;
+          if (stg) {
+            stg.bindStyleGetter(getStyleObj);
+            stg.refresh();
           }
-          const stale = !!f.an && !fresh();
-          staleLbl.style.display = stale ? "" : "none";
-          qWrap.style.opacity = stale ? "0.4" : "";
-          qWrap.style.pointerEvents = stale ? "none" : "";
-          calcBtn.disabled = G.busy || !has;
-          [...modeSeg.btns, ...cornerSeg.btns, ...cropSeg.btns].forEach((b) => (b.disabled = G.busy));
-          gainSlider.disabled = normBtn.disabled = fadeBtn.disabled = G.busy;
+          const cDims = stg ? stg.getCroppedDims() : null;
+          const nonSq = !!(cDims && cDims.w && cDims.h && Math.abs(cDims.w - cDims.h) > 4);
+
+          bgColorInp.style.display = f.mode === "color" ? "" : "none";
+          alignSeg.el.style.display = f.mode === "fill" && nonSq ? "" : "none";
+          if (nonSq) {
+            const tall = cDims.h > cDims.w;
+            alignSeg.btns[0].textContent = tall ? "Top" : "Left";
+            alignSeg.btns[2].textContent = tall ? "Bottom" : "Right";
+          }
+          borderColorInp.style.display = f.borderWidth > 0 ? "" : "none";
+
+          const hasCap = !!f.capText.trim();
+          const hasFlt = f.brightness !== 100 || f.contrast !== 100 || f.saturate !== 100;
+          const hasMot = f.speed !== 1 || f.loopMode !== "normal";
+          capChip.textContent = hasCap ? "Caption •" : "+ Caption";
+          chromaChip.textContent = f.chromaOn ? "Remove BG •" : "+ Remove BG";
+          filterChip.textContent = hasFlt ? "Filters •" : "+ Filters";
+          motionChip.textContent = hasMot ? `Motion (${f.speed}×)` : "+ Motion";
+          capChip.classList.toggle("on", hasCap); capChip.classList.toggle("open", f.openDrawer === "caption");
+          chromaChip.classList.toggle("on", f.chromaOn); chromaChip.classList.toggle("open", f.openDrawer === "chroma");
+          filterChip.classList.toggle("on", hasFlt); filterChip.classList.toggle("open", f.openDrawer === "filters");
+          motionChip.classList.toggle("on", hasMot); motionChip.classList.toggle("open", f.openDrawer === "motion");
+
+          capDrawer.style.display = f.openDrawer === "caption" ? "" : "none";
+          chromaDrawer.style.display = f.openDrawer === "chroma" ? "" : "none";
+          filterDrawer.style.display = f.openDrawer === "filters" ? "" : "none";
+          motionDrawer.style.display = motion && f.openDrawer === "motion" ? "" : "none";
+
+          chOffBtn.classList.toggle("on", !f.chromaOn);
+          chGreenBtn.classList.toggle("on", f.chromaOn && f.chromaColor.toLowerCase() === "#00ff00");
+          chWhiteBtn.classList.toggle("on", f.chromaOn && f.chromaColor.toLowerCase() === "#ffffff");
+          chBlackBtn.classList.toggle("on", f.chromaOn && f.chromaColor.toLowerCase() === "#000000");
+
+          if (grid) {
+            customSub.style.display = f.preset === "custom" ? "" : "none";
+            estBtn.disabled = G.busy || !has;
+            if (!fresh()) { estRow.style.display = "none"; tableWrap.style.display = "none"; }
+          }
+
+          const allBtns = [
+            ...modeSeg.btns, ...alignSeg.btns, ...cornerSeg.btns, ...borderSeg.btns,
+            ...capPosSeg.btns, ...capStyleSeg.btns, ...capSizeSeg.btns,
+            chOffBtn, chGreenBtn, chWhiteBtn, chBlackBtn, pickFrameBtn, fltResetBtn,
+            ...speedSeg.btns, ...loopSeg.btns, ...fadeSeg.btns,
+            ...presetSeg.btns, ...sideSeg.btns, ...fpsSeg.btns, ...limitSeg.btns,
+            capChip, chromaChip, filterChip, motionChip, normBtn,
+          ];
+          allBtns.forEach((b) => (b.disabled = G.busy));
+          gainSlider.disabled = padSlider.disabled = simSlider.disabled = smSlider.disabled = brSlider.disabled = ctSlider.disabled = saSlider.disabled = G.busy;
         },
-        get ready() { return !!getParams() && !(grid && fresh() && !f.sel); },
-        get analyzed() { return fresh() && !!f.sel; },
-        get mode() { return f.mode; },
-        get corner() { return f.corner; },
-        get cropPos() { return f.cropPos; },
+        get ready() { return !!getParams(); },
+        get analyzed() { return fresh(); },
+        get speed() { return f.speed; },
         getParams,
         reset, webpKey, fullKey,
         syncStored() {
@@ -1362,19 +1974,34 @@
           autoGateChk.checked = store.get("waas-auto-gating", true) !== false;
         },
         options: () => ({
+          maxBytes: f.maxBytes,
           syncMs: sync ? +syncNum.value || 0 : 0,
           still: still && stillChk.checked,
-          audioOpts: { gain: f.gain, normalize: f.normalize, fadeMs: f.fade ? 8 : 0, targetKbps: +bitrateSel.value || 0 },
+          audioOpts: {
+            gain: f.gain,
+            normalize: f.normalize,
+            fadeMs: f.fadeMs,
+            speed: speedAffectsAudio ? f.speed : 1,
+            targetKbps: +bitrateSel.value || 0,
+          },
         }),
         async prepare(signal, onProgress) {
           const p = getParams();
+          const aParam = { ...p.audio, speed: speedAffectsAudio ? f.speed : 1 };
           if (grid) {
             if (!fresh()) await runAnalyze(signal, onProgress, false);
-            if (!f.sel) throw new Error("Exceeds 1 MB. Shorten your clip.");
-            return { an: f.an, side: f.sel.side, fps: f.sel.fps, audio: p.audio, temp: false };
+            const cell = pickCurrentCell(f.an);
+            if (!cell) throw new Error("Exceeds size limit. Shorten clip duration or increase speed.");
+            return { an: f.an, side: cell.side, fps: cell.fps, audio: aParam, temp: false };
           }
-          const an = await WAAS.analyze({ ...p, mode: f.mode, corner: f.corner, cropPos: f.cropPos, signal, onProgress });
-          return { an, side: an.auto.side, fps: an.auto.fps, audio: p.audio, temp: true };
+          const an = await WAAS.analyze({
+            ...p,
+            audio: aParam,
+            style: getStyleObj(),
+            signal,
+            onProgress,
+          });
+          return { an, side: an.auto.side, fps: an.auto.fps, audio: aParam, temp: true };
         },
       };
       return api;
@@ -1410,11 +2037,11 @@
         h("div", null, h("div", { class: "meter-top" }, h("span", null, "Audio"), mAudioVal), h("div", { class: "meter-bar" }, mAudioFill))
       );
 
-      // Clean Send Target controls (Active Chat | My Chat + Forward toggle)
+      // Clean Send Target controls (Zero status dots)
       let sendTarget = store.get("waas-target", "active");
       let openFwd = store.get("waas-forward", false);
-      const tgtActiveBtn = h("button", { textContent: "Active Chat", onclick: () => { sendTarget = "active"; store.set("waas-target", sendTarget); refreshSendBtns(); } });
-      const tgtSelfBtn = h("button", { textContent: "My Chat (You)", onclick: () => { sendTarget = "self"; store.set("waas-target", sendTarget); refreshSendBtns(); } });
+      const tgtActiveBtn = h("button", { textContent: "Active Chat", onclick: () => { sendTarget = "active"; store.set("waas-target", sendTarget); refreshSendBtns(); refreshChatTarget(); } });
+      const tgtSelfBtn = h("button", { textContent: "My Chat (You)", onclick: () => { sendTarget = "self"; store.set("waas-target", sendTarget); refreshSendBtns(); refreshChatTarget(); } });
       const tgtSeg = h("span", { class: "seg" }, tgtActiveBtn, tgtSelfBtn);
       const fwdToggle = h("button", {
         class: "chip" + (openFwd ? " on" : ""), textContent: "Open Forward",
@@ -1426,9 +2053,7 @@
       };
       refreshSendBtns();
 
-      const chatDot = h("span", { class: "dot" });
-      const chatText = h("span");
-      const chatPill = h("div", { class: "chat-pill" }, chatDot, chatText);
+      const chatText = h("span", { class: "target-note" });
       const sendBtn = h("button", { class: "act" }, ICONS.send(13), h("span", null, "Send Sticker"));
       const fwdLastBtn = h("button", { class: "sec", textContent: "Forward…", style: "display:none" });
       const dlBtn = h("button", { class: "sec" }, ICONS.download(13), h("span", null, "Download"));
@@ -1496,8 +2121,8 @@
       const result = h("div", { style: "display:none" },
         staleNote, previewCard,
         h("div", { class: "send-box" },
-          chatPill,
-          h("div", { class: "row tight", style: "margin:0" }, tgtSeg, fwdToggle, h("span", { class: "grow" }), dlBtn, fwdLastBtn, sendBtn),
+          h("div", { class: "row tight", style: "margin:0" }, tgtSeg, fwdToggle, chatText),
+          h("div", { class: "row tight", style: "margin:0" }, dlBtn, fwdLastBtn, h("span", { class: "grow" }), sendBtn),
           h("div", { class: "pack-bar" }, packSel, addPackBtn)
         )
       );
@@ -1522,21 +2147,19 @@
       const clear = () => { stopPreview(); c.result = null; c.key = null; c.webpKey = null; c.lastMsg = null; c.previewBuf = null; fwdLastBtn.style.display = "none"; result.style.display = "none"; revoke(); setStatus("", 0); };
 
       const refreshChatTarget = () => {
+        chatText.textContent = "";
         const waOk = WAAS.wa && WAAS.wa.isReady();
         if (!waOk) {
-          chatDot.style.background = "var(--warn)";
-          chatText.textContent = "WhatsApp offline (download available)";
+          chatText.textContent = "WhatsApp offline — download & packs available";
+          return;
+        }
+        if (sendTarget === "self") {
+          chatText.textContent = "Sends to your personal chat";
           return;
         }
         const info = WAAS.wa.getActiveChatInfo();
-        if (info) {
-          chatDot.style.background = "var(--ok)";
-          chatText.textContent = "";
-          chatText.append("Active chat: ", h("strong", null, info.title));
-        } else {
-          chatDot.style.background = "var(--warn)";
-          chatText.textContent = "No active chat open";
-        }
+        if (info) chatText.append("Target: ", h("strong", null, info.title));
+        else chatText.textContent = "Open a chat in WhatsApp to send";
       };
 
       const playPreviewViaWebAudio = async () => {
@@ -1578,9 +2201,10 @@
           const res = await run("create", async (signal) => {
             if (canAudioOnly) {
               const p = fmt.getParams();
-              return await WAAS.replaceAudio(c.result, p.audio, {
+              const opts = fmt.options();
+              return await WAAS.replaceAudio(c.result, { ...p.audio, speed: opts.audioOpts.speed || 1 }, {
                 separate: p.audio.file !== p.visual.file,
-                audioOpts: fmt.options().audioOpts,
+                audioOpts: opts.audioOpts,
                 packName: packInput.value, publisher: authorInput.value, emojis: WAAS.parseEmojis(emojiInput.value),
                 onProgress: (t, f) => setStatus(t, f), signal,
               });
@@ -1615,7 +2239,7 @@
 
           refreshChatTarget();
           result.style.display = "";
-          setStatus(canAudioOnly ? `Audio updated (${i.totalMs} ms)` : `Sticker ready (${(i.totalMs / 1000).toFixed(1)} s)`, 1, "ok");
+          setStatus(canAudioOnly ? `Audio updated (${i.totalMs} ms)` : `Built in ${(i.totalMs / 1000).toFixed(1)} s`, 1, "ok");
         } catch (e) {
           setStatus(e.name === "AbortError" ? "Canceled." : "Error: " + e.message, 0, e.name === "AbortError" ? "" : "err");
         }
@@ -1679,11 +2303,11 @@
           const stale = !!c.result && c.key !== fmt.fullKey();
           const done = !!c.result && !stale;
           const audioOnly = stale && c.webpKey === fmt.webpKey();
-          createBtn.textContent = done ? "Ready" : audioOnly ? "Update Audio" : c.result ? "Update Sticker" : "Create Sticker";
+          createBtn.textContent = audioOnly ? "Update Audio" : c.result && stale ? "Update Sticker" : "Create Sticker";
           createBtn.disabled = G.busy || !fmt.ready || done;
           staleNote.style.display = stale ? "" : "none";
           staleNote.textContent = audioOnly ? "Audio changed. Click Update Audio (instant)." : "Settings changed. Click Update Sticker.";
-          previewCard.style.opacity = stale ? "0.5" : "";
+          previewCard.style.opacity = stale ? "0.55" : "";
           sendBtn.disabled = G.busy || !c.result;
           fwdLastBtn.disabled = G.busy || !c.lastMsg;
           dlBtn.disabled = G.busy || !c.result;
@@ -1701,7 +2325,7 @@
       const create = makeCreate({ fmt, getBase });
       let n = 0;
       const secs = sources.map((s) => makeSection(++n, s.title, ...s.body));
-      const secFmt = makeSection(++n, "Style, Audio & Quality", ...fmt.body);
+      const secFmt = makeSection(++n, "Style, Audio & Output", ...fmt.body);
       const secCreate = makeSection(++n, "Create & Send", ...create.body);
       const el = h("div", { style: "display:none" }, ...secs.map((s) => s.el), secFmt.el, secCreate.el);
       const stopAll = () => { stop(); create.stopPreview(); };
@@ -1710,9 +2334,9 @@
         getTrimmer: getTrimmer || (() => null),
         refresh() {
           const allReady = sources.every((s) => s.ready());
-          sources.forEach((s, i) => secs[i].setState(!G.busy && (s.enabled ? s.enabled() : true), s.ready()));
-          secFmt.setState(allReady, allReady && fmt.analyzed);
-          secCreate.setState(allReady && (fmt.ready || create.hasResult), create.hasResult);
+          sources.forEach((s, i) => secs[i].setState(!G.busy && (s.enabled ? s.enabled() : true)));
+          secFmt.setState(allReady);
+          secCreate.setState(allReady && (fmt.ready || create.hasResult));
           fmt.refresh(); create.refresh();
         },
         show(on) {
@@ -1731,8 +2355,8 @@
     // ------------------------------------------------------------ Tab 1: Video
     function videoForm() {
       const s = { file: null, w: 0, h: 0 };
-      const trimmer = makeTrimmer("video");
-      const trimEmpty = h("div", { class: "muted" }, "Load a video in Step 1 to trim.");
+      const trimmer = makeTrimmer("video", { onTransformChange: () => form.refresh() });
+      const trimEmpty = h("div", { class: "muted" }, "Load a video in Step 1 to crop and trim.");
       const trimWrap = h("div", { style: "display:none" }, trimmer.el);
       const silentMsg = h("span");
       const silentBanner = h("div", { class: "banner", style: "display:none" },
@@ -1751,9 +2375,10 @@
       };
 
       const fmt = makeFormat({
-        getDims: () => ({ w: s.w, h: s.h }),
-        onFrameStyle: (m, c, p) => trimmer.setFramePreview(m, c, p),
+        getStage: () => trimmer.stage,
+        speedAffectsAudio: true,
         onGainChange: (g) => trimmer.setPreviewGain(g),
+        onSpeedChange: (sp) => trimmer.setPlaybackSpeed(sp),
         getParams: () => (s.file && trimmer.loaded ? { visual: { kind: "video", file: s.file, start: trimmer.start, dur: trimmer.len }, audio: { file: s.file, start: trimmer.start, dur: trimmer.len }, fit: "loop" } : null),
       });
 
@@ -1772,7 +2397,6 @@
             const meta = await WAAS.probeVideo(f);
             s.file = f; s.w = meta.width; s.h = meta.height;
             trimmer.load(f, meta);
-            trimmer.setFramePreview(fmt.mode, fmt.corner, fmt.cropPos);
             picker.setLoaded(f.name, `${fmtT(meta.duration)} · ${meta.width}×${meta.height} · ${fmtB(f.size)}`);
             WAAS.probeAudio(f).then((a) => {
               if (s.file !== f) return;
@@ -1806,7 +2430,7 @@
         id: "video", title: "Video", icon: "video",
         sources: [
           { title: "Video", body: [picker.el, silentBanner], ready: () => !!s.file },
-          { title: "Trim", body: [trimEmpty, trimWrap], ready: () => trimmer.loaded, enabled: () => trimmer.loaded },
+          { title: "Crop & Trim", body: [trimEmpty, trimWrap], ready: () => trimmer.loaded, enabled: () => trimmer.loaded },
         ],
         fmt, getBase: () => baseName(s.file), stop: () => trimmer.stop(), getTrimmer: () => trimmer,
       });
@@ -1817,9 +2441,9 @@
     // ------------------------------------------------------------ Tab 2: Image + Audio
     function imageForm() {
       const s = { file: null, url: null, w: 0, h: 0 };
-      const bgBlur = h("img", { class: "bg-blur", alt: "" });
-      const fgImg = h("img", { class: "fg", alt: "Image preview" });
-      const thumbStage = h("div", { class: "thumb-stage", style: "display:none;margin-top:8px" }, bgBlur, fgImg);
+      const imgEl = h("img", { alt: "Image source" });
+      const imgStage = makeVisualStage({ mediaEl: imgEl, isAnimated: false, onChange: () => form.refresh() });
+      const stageHost = h("div", { style: "display:none" }, imgStage.el);
       const animBanner = h("div", { class: "banner", style: "display:none" },
         h("span", null, "Animated image uses only frame 1 here."),
         h("button", {
@@ -1828,17 +2452,11 @@
         })
       );
 
-      const updateThumbStyle = (m, c, p = "center") => {
-        thumbStage.className = "thumb-stage" + (m === "crop" ? " crop" : m === "blur" ? " blur-mode" : "") + (c !== "square" ? " " + c : "");
-        fgImg.style.objectPosition = m === "crop" ? objectPosFor(p, s.w, s.h) : "50% 50%";
-      };
-
       const changed = () => form.refresh();
       const audio = makeAudioSource(changed);
       const fmt = makeFormat({
-        grid: false, sync: false, still: true, defaultFade: true,
-        getDims: () => ({ w: s.w, h: s.h }),
-        onFrameStyle: updateThumbStyle,
+        grid: false, sync: false, still: true, motion: false, defaultFade: 8,
+        getStage: () => imgStage,
         onGainChange: (g) => audio.trimmer.setPreviewGain(g),
         getParams: () => (s.file && audio.ready ? { visual: { kind: "image", file: s.file }, audio: audio.params, fit: "loop" } : null),
       });
@@ -1854,14 +2472,15 @@
             s.file = f; s.w = meta.width; s.h = meta.height;
             if (s.url) URL.revokeObjectURL(s.url);
             s.url = URL.createObjectURL(f);
-            bgBlur.src = s.url; fgImg.src = s.url;
-            thumbStage.style.display = "";
-            updateThumbStyle(fmt.mode, fmt.corner, fmt.cropPos);
+            imgEl.onload = () => imgStage.redrawPreview();
+            imgEl.src = s.url;
+            stageHost.style.display = "";
+            imgStage.setSourceDims(meta.width, meta.height, true);
             animBanner.style.display = meta.animated ? "" : "none";
             picker.setLoaded(f.name, `${meta.width}×${meta.height} · ${fmtB(f.size)}`);
           } catch (e) {
             log("error", "ui:image-error", e);
-            s.file = null; s.w = 0; s.h = 0; thumbStage.style.display = "none"; animBanner.style.display = "none";
+            s.file = null; s.w = 0; s.h = 0; stageHost.style.display = "none"; animBanner.style.display = "none"; imgStage.clear();
             picker.setError("Could not read image: " + e.message);
           }
         });
@@ -1874,13 +2493,13 @@
         accept: "image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp",
         icon: "image",
         onFile: loadImageFile,
-        onClear: () => { s.file = null; s.w = 0; s.h = 0; if (s.url) { URL.revokeObjectURL(s.url); s.url = null; } thumbStage.style.display = "none"; animBanner.style.display = "none"; form.create.clear(); changed(); },
+        onClear: () => { s.file = null; s.w = 0; s.h = 0; if (s.url) { URL.revokeObjectURL(s.url); s.url = null; } imgStage.clear(); stageHost.style.display = "none"; animBanner.style.display = "none"; form.create.clear(); changed(); },
       });
 
       const form = makeForm({
         id: "image", title: "Image + Audio", icon: "image",
         sources: [
-          { title: "Image", body: [picker.el, thumbStage, animBanner], ready: () => !!s.file },
+          { title: "Image & Crop", body: [picker.el, stageHost, animBanner], ready: () => !!s.file },
           { title: "Audio", body: audio.els, ready: () => audio.ready },
         ],
         fmt, getBase: () => baseName(s.file), stop: () => audio.trimmer.stop(), getTrimmer: () => audio.trimmer,
@@ -1893,12 +2512,13 @@
     // ------------------------------------------------------------ Tab 3: GIF / Mix
     function mixForm() {
       const s = { file: null, kind: null, gif: null, url: null, w: 0, h: 0 };
-      const vTrim = makeTrimmer("video");
+      const vTrim = makeTrimmer("video", { onTransformChange: () => changed() });
       vTrim.setMuted(true);
       const vWrap = h("div", { style: "display:none;margin-top:8px" }, vTrim.el);
-      const gifBg = h("img", { class: "bg-blur", alt: "" });
-      const gifImg = h("img", { class: "fg", alt: "Animation preview" });
-      const gifStage = h("div", { class: "thumb-stage", style: "display:none;margin-top:8px" }, gifBg, gifImg);
+
+      const gifImg = h("img", { alt: "Animation preview" });
+      const gifStage = makeVisualStage({ mediaEl: gifImg, isAnimated: true, onChange: () => changed() });
+      const gifHost = h("div", { style: "display:none" }, gifStage.el);
 
       const changed = () => { updateSummary(); form.refresh(); };
       const audio = makeAudioSource(changed);
@@ -1930,7 +2550,20 @@
         audio.trimmer.play(a.start, a.start + a.dur, false);
       });
 
-      const vDur = () => (s.kind === "gif" ? s.gif.duration : vTrim.len);
+      const fmt = makeFormat({
+        defaultFade: 8,
+        getStage: () => (s.kind === "gif" ? gifStage : vTrim.stage),
+        onGainChange: (g) => audio.trimmer.setPreviewGain(g),
+        onSpeedChange: (sp) => { vTrim.setPlaybackSpeed(sp); updateSummary(); },
+        extras: [fitRow, h("div", { class: "row tight", style: "margin-bottom:8px" }, testBtn, summary)],
+        getParams: () => {
+          if (!s.file || !audio.ready) return null;
+          const visual = s.kind === "gif" ? { kind: "gif", file: s.file, start: 0, dur: s.gif.duration } : { kind: "video", file: s.file, start: vTrim.start, dur: vTrim.len };
+          return { visual, audio: audio.params, fit: fitSel.value };
+        },
+      });
+
+      const vDur = () => ((s.kind === "gif" ? s.gif.duration : vTrim.len) / (fmt.speed || 1));
       function updateSummary() {
         summary.textContent = "";
         if (!s.file || !audio.ready) { fitRow.style.display = "none"; return; }
@@ -1945,25 +2578,6 @@
           : `Visual holds last frame from ${fmtT(v)} to ${fmtT(a)}`;
       }
 
-      const updateVisualStyle = (m, c, p = "center") => {
-        vTrim.setFramePreview(m, c, p);
-        gifStage.className = "thumb-stage" + (m === "crop" ? " crop" : m === "blur" ? " blur-mode" : "") + (c !== "square" ? " " + c : "");
-        gifImg.style.objectPosition = m === "crop" ? objectPosFor(p, s.w, s.h) : "50% 50%";
-      };
-
-      const fmt = makeFormat({
-        defaultFade: true,
-        getDims: () => ({ w: s.w, h: s.h }),
-        onFrameStyle: updateVisualStyle,
-        onGainChange: (g) => audio.trimmer.setPreviewGain(g),
-        extras: [fitRow, h("div", { class: "row tight", style: "margin-bottom:8px" }, testBtn, summary)],
-        getParams: () => {
-          if (!s.file || !audio.ready) return null;
-          const visual = s.kind === "gif" ? { kind: "gif", file: s.file, start: 0, dur: s.gif.duration } : { kind: "video", file: s.file, start: vTrim.start, dur: vTrim.len };
-          return { visual, audio: audio.params, fit: fitSel.value };
-        },
-      });
-
       const loadVisualFile = async (f) => {
         if (WAAS.isAudioFile(f)) { audio.loadFile(f); return; }
         vTrim.stop(); fmt.reset(); form.create.clear();
@@ -1976,21 +2590,21 @@
               if (!g.animated) { G.switchToTab("image"); G.forms[1].loadImageFile(f); G.showToast("Switched to Image + Audio"); return; }
               s.file = f; s.kind = "gif"; s.gif = g; s.w = g.width; s.h = g.height;
               s.url = URL.createObjectURL(f);
-              gifBg.src = s.url; gifImg.src = s.url;
-              gifStage.style.display = ""; vWrap.style.display = "none"; vTrim.clear();
-              updateVisualStyle(fmt.mode, fmt.corner, fmt.cropPos);
+              gifImg.onload = () => gifStage.redrawPreview();
+              gifImg.src = s.url;
+              gifHost.style.display = ""; vWrap.style.display = "none"; vTrim.clear();
+              gifStage.setSourceDims(g.width, g.height, true);
               picker.setLoaded(f.name, `${fmtT(g.duration)} · ${g.frames} frames · ${g.width}×${g.height}`);
             } else {
               const meta = await WAAS.probeVideo(f);
               s.file = f; s.kind = "video"; s.gif = null; s.w = meta.width; s.h = meta.height;
-              vTrim.load(f, meta); vWrap.style.display = ""; gifStage.style.display = "none";
-              updateVisualStyle(fmt.mode, fmt.corner, fmt.cropPos);
+              vTrim.load(f, meta); vWrap.style.display = ""; gifHost.style.display = "none"; gifStage.clear();
               picker.setLoaded(f.name, `${fmtT(meta.duration)} · ${meta.width}×${meta.height} · ${fmtB(f.size)}`);
             }
           } catch (e) {
             log("error", "ui:animation-error", e);
             s.file = null; s.kind = null; s.gif = null; s.w = 0; s.h = 0;
-            vTrim.clear(); vWrap.style.display = "none"; gifStage.style.display = "none";
+            vTrim.clear(); gifStage.clear(); vWrap.style.display = "none"; gifHost.style.display = "none";
             picker.setError("Could not read file: " + e.message);
           }
         });
@@ -2003,7 +2617,7 @@
         accept: "video/*,image/gif,image/webp,image/apng,.gif,.webp,.apng,.mp4,.mov,.webm,.mkv",
         icon: "video",
         onFile: loadVisualFile,
-        onClear: () => { s.file = null; s.kind = null; s.gif = null; s.w = 0; s.h = 0; if (s.url) { URL.revokeObjectURL(s.url); s.url = null; } vTrim.clear(); vWrap.style.display = "none"; gifStage.style.display = "none"; fmt.reset(); form.create.clear(); changed(); },
+        onClear: () => { s.file = null; s.kind = null; s.gif = null; s.w = 0; s.h = 0; if (s.url) { URL.revokeObjectURL(s.url); s.url = null; } vTrim.clear(); gifStage.clear(); vWrap.style.display = "none"; gifHost.style.display = "none"; fmt.reset(); form.create.clear(); changed(); },
       });
 
       let activeTrimmer = null;
@@ -2014,7 +2628,7 @@
       const form = makeForm({
         id: "mix", title: "GIF / Mix", icon: "mix",
         sources: [
-          { title: "Animation (Video or GIF)", body: [picker.el, vWrap, gifStage], ready: () => !!s.file },
+          { title: "Animation & Crop", body: [picker.el, vWrap, gifHost], ready: () => !!s.file },
           { title: "Audio", body: audio.els, ready: () => audio.ready },
         ],
         fmt, getBase: () => baseName(s.file),
@@ -2150,10 +2764,8 @@
         G.showToast(`Deleted "${name}"`);
       });
 
-      // Share & Send Bar
-      const chatDot = h("span", { class: "dot" });
-      const chatText = h("span");
-      const chatPill = h("div", { class: "chat-pill" }, chatDot, chatText);
+      // Share & Send Bar (Zero status dots)
+      const chatText = h("span", { class: "target-note" });
       const tgtActive = h("button", { textContent: "Active Chat", onclick: () => { sendTarget = "active"; store.set("waas-target", sendTarget); refreshTargetUI(); } });
       const tgtSelf = h("button", { textContent: "My Chat (You)", onclick: () => { sendTarget = "self"; store.set("waas-target", sendTarget); refreshTargetUI(); } });
       const tgtSeg = h("span", { class: "seg" }, tgtActive, tgtSelf);
@@ -2176,11 +2788,13 @@
       const refreshTargetUI = () => {
         tgtActive.classList.toggle("on", sendTarget === "active");
         tgtSelf.classList.toggle("on", sendTarget === "self");
+        chatText.textContent = "";
         const waOk = WAAS.wa && WAAS.wa.isReady();
-        if (!waOk) { chatDot.style.background = "var(--warn)"; chatText.textContent = "WhatsApp offline (export .zip available)"; return; }
+        if (!waOk) { chatText.textContent = "WhatsApp offline — export .zip available"; return; }
+        if (sendTarget === "self") { chatText.textContent = "Sends to your personal chat"; return; }
         const info = WAAS.wa.getActiveChatInfo();
-        if (info) { chatDot.style.background = "var(--ok)"; chatText.textContent = ""; chatText.append("Active chat: ", h("strong", null, info.title)); }
-        else { chatDot.style.background = "var(--warn)"; chatText.textContent = "No active chat open"; }
+        if (info) chatText.append("Target: ", h("strong", null, info.title));
+        else chatText.textContent = "Open a chat in WhatsApp to send";
       };
 
       sendAllBtn.addEventListener("click", async () => {
@@ -2231,9 +2845,8 @@
           h("div", { class: "row tight", style: "margin:0" }, editBtn, delBtn)
         ),
         editRow,
-        chatPill,
-        h("div", { class: "row tight", style: "margin-top:6px" }, tgtSeg, h("span", { class: "grow" }), exportBtn, sendAllBtn, cancelBtn),
-        h("div", { class: "muted", style: "font-size:11.5px" }, "Send All delivers every audio sticker directly to the chat. Export .zip to share the pack file."),
+        h("div", { class: "row tight", style: "margin:0" }, tgtSeg, chatText, h("span", { class: "grow" }), exportBtn, sendAllBtn, cancelBtn),
+        h("div", { class: "muted", style: "font-size:11.5px;margin-top:4px" }, "Send All delivers every audio sticker directly to the chat. Export .zip to share the pack file."),
         bar, status, emptyStickers, gridEl
       );
 
@@ -2383,12 +2996,12 @@
     G.switchToTab = (id) => { const idx = G.forms.findIndex((f) => f.id === id); if (idx >= 0) selectTab(idx); };
     G.refreshTabs = () => tabBtns.forEach((b, i) => { b.classList.toggle("on", i === G.active); b.disabled = G.busy && i !== G.active; });
 
-    const connText = h("span", null, "Connecting");
-    const retryBtn = h("button", { class: "sec sm", style: "display:none;padding:1px 6px;font-size:10.5px", textContent: "Retry", onclick: () => { if (WAAS.retryConnect) WAAS.retryConnect(); } });
-    const connBadge = h("span", { class: "conn loading" }, h("span", { class: "dot" }), connText, retryBtn);
+    // Clean header: NO "Ready" status dot/pill; only show Reconnect button if WA bridge reports error
+    const retryBtn = h("button", {
+      class: "sec sm danger", style: "display:none", textContent: "Reconnect",
+      onclick: () => { if (WAAS.retryConnect) WAAS.retryConnect(); },
+    });
     const updateWAStatus = (state) => {
-      connBadge.className = "conn " + state;
-      connText.textContent = state === "ready" ? "Ready" : state === "loading" ? "Connecting" : "Offline";
       retryBtn.style.display = state === "error" ? "" : "none";
       G.forms.forEach((f) => f.create.refreshChatTarget());
     };
@@ -2414,7 +3027,7 @@
     const tools = h("details", { style: "margin-top:4px" },
       h("summary", null, "Diagnostics & Logs"),
       h("div", { class: "row tight" },
-        h("button", { class: "sec sm", textContent: "Enable WA Playback", onclick: () => G.showToast(WAAS.wa && WAAS.wa.forceSoundStickers() ? "Playback flags active" : "WhatsApp not ready") }),
+        h("button", { class: "sec sm", textContent: "Enable WA Playback", onclick: () => G.showToast(WAAS.wa && WAAS.wa.forceSoundStickers() ? "Playback flags active" : "WhatsApp not connected") }),
         h("button", { class: "sec sm", textContent: "Diagnostics", onclick: () => WAAS.wa.diagnose().then(() => G.showToast("Diagnostics logged")).catch(() => {}) }),
         h("button", { class: "sec sm", textContent: "Save JSON", onclick: () => saveLog().catch(() => {}) }),
         h("button", { class: "sec sm", textContent: "Open Viewer", onclick: () => window.postMessage({ __waas: "openLog" }, location.origin) }),
@@ -2428,9 +3041,9 @@
       h("div", { class: "hdr" },
         h("div", { class: "brand" },
           h("div", { class: "brand-logo" }, ICONS.logo()),
-          h("div", { class: "brand-title" }, h("span", { class: "brand-tag" }, "4x4Tools"), h("h2", null, "Wa-Audio-Stickers"), connBadge)
+          h("div", { class: "brand-title" }, h("span", { class: "brand-tag" }, "4x4Tools"), h("h2", null, "Wa-Audio-Stickers"))
         ),
-        h("div", { class: "hdr-r" }, themeBtn, closeBtn)
+        h("div", { class: "hdr-r" }, retryBtn, themeBtn, closeBtn)
       ),
       h("div", { class: "tabs-wrap" }, h("nav", { class: "tabs", role: "tablist" }, tabBtns)),
       toast,

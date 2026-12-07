@@ -174,60 +174,329 @@
   const srcW = (s) => s.videoWidth || s.displayWidth || s.width;
   const srcH = (s) => s.videoHeight || s.displayHeight || s.height;
 
-  function applyCornerClip(ctx, side, corner) {
-    if (corner === "circle") {
-      ctx.beginPath();
-      ctx.arc(side / 2, side / 2, side / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-    } else if (corner === "rounded") {
-      const r = side * 0.14;
-      ctx.beginPath();
-      if (typeof ctx.roundRect === "function") {
-        ctx.roundRect(0, 0, side, side, r);
-      } else {
-        ctx.moveTo(r, 0);
-        ctx.arcTo(side, 0, side, side, r);
-        ctx.arcTo(side, side, 0, side, r);
-        ctx.arcTo(0, side, 0, 0, r);
-        ctx.arcTo(0, 0, side, 0, r);
-      }
-      ctx.closePath();
-      ctx.clip();
-    }
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return [0, 255, 0];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
-  function drawFrame(ctx, src, mode, side, corner = "square", cropPos = "center") {
+  function normalizeStyle(raw = {}, legacyCorner = "square", legacyCropPos = "center") {
+    if (typeof raw === "string") raw = { mode: raw, corner: legacyCorner, cropPos: legacyCropPos };
+    raw = raw || {};
+    const rot = (((Math.round((+raw.rot || 0) / 90) * 90) % 360) + 360) % 360;
+    const c = raw.crop || { x: 0, y: 0, w: 1, h: 1 };
+    const x = Math.max(0, Math.min(0.96, Number.isFinite(+c.x) ? +c.x : 0));
+    const y = Math.max(0, Math.min(0.96, Number.isFinite(+c.y) ? +c.y : 0));
+    const w = Math.max(0.04, Math.min(1 - x, Number.isFinite(+c.w) ? +c.w : 1));
+    const h = Math.max(0.04, Math.min(1 - y, Number.isFinite(+c.h) ? +c.h : 1));
+    let mode = raw.mode || "fit";
+    if (mode === "crop") mode = "fill";
+    const f = raw.filters || raw;
+    return {
+      mode, // "fit" | "fill" | "blur" | "color" | "stretch"
+      bgColor: raw.bgColor || "#111b21",
+      corner: raw.corner || legacyCorner || "square", // "square" | "rounded" | "squircle" | "circle"
+      cropPos: raw.cropPos || legacyCropPos || "center",
+      crop: { x: +x.toFixed(5), y: +y.toFixed(5), w: +w.toFixed(5), h: +h.toFixed(5) },
+      rot,
+      flipH: !!raw.flipH,
+      flipV: !!raw.flipV,
+      pad: Math.max(0, Math.min(0.2, +raw.pad || 0)),
+      borderWidth: Math.max(0, Math.min(0.07, +raw.borderWidth || 0)),
+      borderColor: raw.borderColor || "#ffffff",
+      chroma:
+        raw.chroma && raw.chroma.enabled
+          ? {
+              enabled: true,
+              color: raw.chroma.color || "#00ff00",
+              similarity: Math.max(0.02, Math.min(0.7, +raw.chroma.similarity || 0.22)),
+              smoothness: Math.max(0.005, Math.min(0.35, raw.chroma.smoothness != null ? +raw.chroma.smoothness : 0.08)),
+            }
+          : null,
+      filters: {
+        brightness: Number.isFinite(+f.brightness) ? Math.max(30, Math.min(200, +f.brightness)) : 100,
+        contrast: Number.isFinite(+f.contrast) ? Math.max(30, Math.min(200, +f.contrast)) : 100,
+        saturate: Number.isFinite(+f.saturate) ? Math.max(0, Math.min(250, +f.saturate)) : 100,
+      },
+      caption:
+        raw.caption && String(raw.caption.text || "").trim()
+          ? {
+              text: String(raw.caption.text).trim().slice(0, 120),
+              pos: raw.caption.pos || "bottom",
+              style: raw.caption.style || "outline",
+              size: raw.caption.size || "m",
+            }
+          : null,
+    };
+  }
+
+  function makeCanvas2D(w, h, freq = false) {
+    const c =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(w, h)
+        : Object.assign(document.createElement("canvas"), { width: w, height: h });
+    return { canvas: c, ctx: c.getContext("2d", freq ? { willReadFrequently: true } : undefined) };
+  }
+
+  function applyBoxCornerClip(ctx, bx, by, bw, bh, corner) {
+    if (corner === "square") return;
+    ctx.beginPath();
+    if (corner === "circle") {
+      const r = Math.min(bw, bh) / 2;
+      ctx.arc(bx + bw / 2, by + bh / 2, r, 0, Math.PI * 2);
+    } else {
+      const r = Math.min(bw, bh) * (corner === "squircle" ? 0.28 : 0.14);
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(bx, by, bw, bh, r);
+      } else {
+        ctx.moveTo(bx + r, by);
+        ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
+        ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+        ctx.arcTo(bx, by + bh, bx, by, r);
+        ctx.arcTo(bx, by, bx + bw, by, r);
+      }
+    }
+    ctx.closePath();
+    ctx.clip();
+  }
+
+  function applyChromaKey(ctx, w, h, chroma) {
+    const [kr, kg, kb] = hexToRgb(chroma.color);
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    // Max Euclidean distance in RGB space is sqrt(3 * 255^2) ~= 441.67
+    const low = chroma.similarity * 441.67;
+    const high = low + Math.max(2, chroma.smoothness * 441.67);
+    const span = Math.max(1, high - low);
+    const greenDominant = kg > kr + 35 && kg > kb + 35;
+    for (let i = 0; i < d.length; i += 4) {
+      const a0 = d[i + 3];
+      if (!a0) continue;
+      const r = d[i],
+        g = d[i + 1],
+        b = d[i + 2];
+      const dr = r - kr,
+        dg = g - kg,
+        db = b - kb;
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      if (dist <= low) {
+        d[i + 3] = 0;
+      } else if (dist < high) {
+        const alpha = (dist - low) / span;
+        d[i + 3] = Math.round(a0 * alpha * alpha);
+        if (greenDominant && g > r && g > b) d[i + 1] = Math.round((r + b) * 0.5 + (g - (r + b) * 0.5) * alpha);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function wrapCaptionLines(ctx, text, maxW) {
+    const out = [];
+    for (const para of text.split(/\r?\n/)) {
+      const words = para.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) continue;
+      let line = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const cand = line + " " + words[i];
+        if (ctx.measureText(cand).width <= maxW) line = cand;
+        else {
+          out.push(line);
+          line = words[i];
+        }
+      }
+      out.push(line);
+    }
+    return out.slice(0, 3);
+  }
+
+  function drawCaption(ctx, side, cap) {
+    if (!cap || !cap.text) return;
+    const mult = cap.size === "s" ? 0.068 : cap.size === "l" ? 0.116 : 0.09;
+    let fontPx = Math.max(12, Math.round(side * mult));
+    const maxW = side * 0.88;
+    const setFont = (px) => {
+      ctx.font = `900 ${px}px "Segoe UI", system-ui, -apple-system, "Arial Black", sans-serif`;
+    };
+    ctx.save();
+    setFont(fontPx);
+    let lines = wrapCaptionLines(ctx, cap.text, maxW);
+    while (fontPx > 13 && lines.some((l) => ctx.measureText(l).width > maxW)) {
+      fontPx = Math.max(13, Math.floor(fontPx * 0.88));
+      setFont(fontPx);
+      lines = wrapCaptionLines(ctx, cap.text, maxW);
+    }
+    if (!lines.length) {
+      ctx.restore();
+      return;
+    }
+    const lh = Math.round(fontPx * 1.16);
+    const totalH = lines.length * lh;
+    const margin = Math.round(side * 0.055);
+    const baseStart =
+      cap.pos === "top"
+        ? margin + fontPx * 0.86
+        : cap.pos === "mid"
+        ? (side - totalH) / 2 + fontPx * 0.84
+        : side - margin - totalH + fontPx * 0.84;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+
+    if (cap.style === "box") {
+      let boxW = 0;
+      for (const l of lines) boxW = Math.max(boxW, ctx.measureText(l).width);
+      const padX = Math.round(fontPx * 0.42),
+        padY = Math.round(fontPx * 0.24);
+      const bx = Math.max(4, (side - boxW) / 2 - padX);
+      const bw = Math.min(side - 8, boxW + padX * 2);
+      const by = baseStart - fontPx * 0.84 - padY;
+      const bh = totalH + padY * 2;
+      ctx.fillStyle = "rgba(15, 23, 28, 0.84)";
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(bx, by, bw, bh, Math.round(fontPx * 0.3));
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      lines.forEach((l, idx) => ctx.fillText(l, side / 2, baseStart + idx * lh));
+    } else {
+      ctx.lineJoin = "round";
+      ctx.miterLimit = 2;
+      ctx.lineWidth = Math.max(2.5, fontPx * 0.22);
+      ctx.strokeStyle = "#000000";
+      ctx.fillStyle = cap.style === "yellow" ? "#ffe600" : "#ffffff";
+      lines.forEach((l, idx) => {
+        const y = baseStart + idx * lh;
+        ctx.strokeText(l, side / 2, y);
+        ctx.fillText(l, side / 2, y);
+      });
+    }
+    ctx.restore();
+  }
+
+  function createFrameScratch(side) {
+    return {
+      side,
+      sub: makeCanvas2D(side, side, true),
+      fg: makeCanvas2D(side, side, false),
+      sil: makeCanvas2D(side, side, false),
+    };
+  }
+
+  function drawStickerFrame(ctx, src, side, rawStyle, scratch = null) {
     const vw = srcW(src);
     const vh = srcH(src);
     ctx.clearRect(0, 0, side, side);
-    ctx.save();
-    applyCornerClip(ctx, side, corner);
+    if (!vw || !vh) return;
 
-    if (mode === "blur" && vw !== vh) {
-      const sc = Math.max(side / vw, side / vh);
-      const cw = vw * sc;
-      const ch = vh * sc;
-      ctx.save();
-      ctx.filter = `blur(${Math.max(4, Math.round(side * 0.035))}px) brightness(0.72)`;
-      const pad = Math.max(8, Math.round(side * 0.05));
-      ctx.drawImage(src, (side - cw) / 2 - pad, (side - ch) / 2 - pad, cw + pad * 2, ch + pad * 2);
-      ctx.restore();
-      const sf = Math.min(side / vw, side / vh);
-      const fw = vw * sf;
-      const fh = vh * sf;
-      ctx.drawImage(src, (side - fw) / 2, (side - fh) / 2, fw, fh);
+    const st = normalizeStyle(rawStyle);
+    const sc = scratch && scratch.side === side ? scratch : createFrameScratch(side);
+    const swapped = st.rot === 90 || st.rot === 270;
+    const ow = swapped ? vh : vw;
+    const oh = swapped ? vw : vh;
+
+    const cropPxW = Math.max(1, st.crop.w * ow);
+    const cropPxH = Math.max(1, st.crop.h * oh);
+    const subScale = Math.min(1, side / Math.max(cropPxW, cropPxH)) || 1;
+    const tw = Math.max(2, Math.min(side, Math.round(cropPxW * subScale)));
+    const th = Math.max(2, Math.min(side, Math.round(cropPxH * subScale)));
+
+    if (sc.sub.canvas.width !== tw || sc.sub.canvas.height !== th) {
+      sc.sub.canvas.width = tw;
+      sc.sub.canvas.height = th;
+    }
+    const subCtx = sc.sub.ctx;
+    subCtx.clearRect(0, 0, tw, th);
+    subCtx.save();
+    const flt = st.filters;
+    if (flt.brightness !== 100 || flt.contrast !== 100 || flt.saturate !== 100) {
+      subCtx.filter = `brightness(${flt.brightness}%) contrast(${flt.contrast}%) saturate(${flt.saturate}%)`;
+    }
+    subCtx.scale(tw / cropPxW, th / cropPxH);
+    subCtx.translate(-st.crop.x * ow + ow / 2, -st.crop.y * oh + oh / 2);
+    if (st.flipH || st.flipV) subCtx.scale(st.flipH ? -1 : 1, st.flipV ? -1 : 1);
+    if (st.rot) subCtx.rotate((st.rot * Math.PI) / 180);
+    subCtx.drawImage(src, -vw / 2, -vh / 2, vw, vh);
+    subCtx.restore();
+
+    if (st.chroma) applyChromaKey(subCtx, tw, th, st.chroma);
+
+    const bwPx = st.borderWidth > 0 ? Math.max(2, Math.round(st.borderWidth * side)) : 0;
+    const padPx = Math.round(st.pad * side) + bwPx;
+    const ix = padPx;
+    const iy = padPx;
+    const iw = Math.max(16, side - padPx * 2);
+    const ih = iw;
+
+    const useLayer = bwPx > 0;
+    const targetCtx = useLayer ? sc.fg.ctx : ctx;
+    if (useLayer) targetCtx.clearRect(0, 0, side, side);
+
+    targetCtx.save();
+    if (st.mode === "fit") {
+      const sf = Math.min(iw / tw, ih / th);
+      const dw = tw * sf;
+      const dh = th * sf;
+      const dx = ix + (iw - dw) / 2;
+      const dy = iy + (ih - dh) / 2;
+      applyBoxCornerClip(targetCtx, dx, dy, dw, dh, st.corner);
+      targetCtx.drawImage(sc.sub.canvas, dx, dy, dw, dh);
+    } else if (st.mode === "color") {
+      applyBoxCornerClip(targetCtx, ix, iy, iw, ih, st.corner);
+      targetCtx.fillStyle = st.bgColor;
+      targetCtx.fillRect(ix, iy, iw, ih);
+      const sf = Math.min(iw / tw, ih / th);
+      const dw = tw * sf;
+      const dh = th * sf;
+      targetCtx.drawImage(sc.sub.canvas, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+    } else if (st.mode === "blur") {
+      applyBoxCornerClip(targetCtx, ix, iy, iw, ih, st.corner);
+      const sb = Math.max(iw / tw, ih / th);
+      const cw = tw * sb;
+      const ch = th * sb;
+      targetCtx.save();
+      targetCtx.filter = `blur(${Math.max(4, Math.round(side * 0.035))}px) brightness(0.72)`;
+      const bpad = Math.max(8, Math.round(side * 0.05));
+      targetCtx.drawImage(sc.sub.canvas, ix + (iw - cw) / 2 - bpad, iy + (ih - ch) / 2 - bpad, cw + bpad * 2, ch + bpad * 2);
+      targetCtx.restore();
+      const sf = Math.min(iw / tw, ih / th);
+      const dw = tw * sf;
+      const dh = th * sf;
+      targetCtx.drawImage(sc.sub.canvas, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+    } else if (st.mode === "stretch") {
+      applyBoxCornerClip(targetCtx, ix, iy, iw, ih, st.corner);
+      targetCtx.drawImage(sc.sub.canvas, ix, iy, iw, ih);
     } else {
-      const s = mode === "crop" ? Math.max(side / vw, side / vh) : Math.min(side / vw, side / vh);
-      const w = vw * s;
-      const h = vh * s;
-      const align = cropPos === "start" ? 0 : cropPos === "end" ? 1 : 0.5;
-      const dx = mode === "crop" ? (side - w) * align : (side - w) / 2;
-      const dy = mode === "crop" ? (side - h) * align : (side - h) / 2;
-      ctx.drawImage(src, dx, dy, w, h);
+      // "fill" (cover)
+      applyBoxCornerClip(targetCtx, ix, iy, iw, ih, st.corner);
+      const sf = Math.max(iw / tw, ih / th);
+      const dw = tw * sf;
+      const dh = th * sf;
+      const align = st.cropPos === "start" ? 0 : st.cropPos === "end" ? 1 : 0.5;
+      targetCtx.drawImage(sc.sub.canvas, ix + (iw - dw) * align, iy + (ih - dh) * align, dw, dh);
+    }
+    targetCtx.restore();
+
+    if (useLayer) {
+      const silCtx = sc.sil.ctx;
+      silCtx.clearRect(0, 0, side, side);
+      const steps = 16;
+      const rings = bwPx >= 6 ? [bwPx * 0.5, bwPx] : [bwPx];
+      for (const rad of rings) {
+        for (let k = 0; k < steps; k++) {
+          const ang = (Math.PI * 2 * k) / steps;
+          silCtx.drawImage(sc.fg.canvas, Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+      }
+      silCtx.globalCompositeOperation = "source-in";
+      silCtx.fillStyle = st.borderColor;
+      silCtx.fillRect(0, 0, side, side);
+      silCtx.globalCompositeOperation = "source-over";
+      ctx.drawImage(sc.sil.canvas, 0, 0);
+      ctx.drawImage(sc.fg.canvas, 0, 0);
     }
 
-    ctx.restore();
+    if (st.caption) drawCaption(ctx, side, st.caption);
   }
 
   async function probeVideo(file) {
@@ -243,13 +512,15 @@
     }
   }
 
-  function makeSnapper(side, mode, corner, cropPos = "center") {
+  function makeSnapper(side, style, corner, cropPos = "center") {
+    const norm = normalizeStyle(style, corner, cropPos);
+    const scratch = createFrameScratch(side);
     const canvas = new OffscreenCanvas(side, side);
     const ctx = canvas.getContext("2d");
     const fpCanvas = new OffscreenCanvas(32, 32);
     const fpCtx = fpCanvas.getContext("2d", { willReadFrequently: true });
     return (v) => {
-      drawFrame(ctx, v, mode, side, corner, cropPos);
+      drawStickerFrame(ctx, v, side, norm, scratch);
       fpCtx.clearRect(0, 0, 32, 32);
       fpCtx.drawImage(canvas, 0, 0, 32, 32);
       const fp = fpCtx.getImageData(0, 0, 32, 32).data;
@@ -281,16 +552,17 @@
     return true;
   }
 
-  function captureByPlayback(v, t0, dur, fps, side, mode, corner, cropPos, onProgress, signal) {
+  function captureByPlayback(v, t0, srcDur, outDur, fps, side, style, onProgress, signal) {
     return new Promise((resolve, reject) => {
       if (typeof v.requestVideoFrameCallback !== "function") {
         return reject(new Error("requestVideoFrameCallback unavailable"));
       }
-      const n = Math.max(1, Math.round(dur * fps));
-      const T = Array.from({ length: n }, (_, k) => t0 + (k + 0.5) / fps);
-      const tEnd = t0 + dur;
+      const speed = srcDur / Math.max(0.05, outDur);
+      const n = Math.max(1, Math.round(outDur * fps));
+      const T = Array.from({ length: n }, (_, k) => t0 + ((k + 0.5) / fps) * speed);
+      const tEnd = t0 + srcDur;
       const slots = new Array(n);
-      const snap = makeSnapper(side, mode, corner, cropPos);
+      const snap = makeSnapper(side, style);
       let next = 0,
         last = null,
         pendingFirst = 0,
@@ -347,22 +619,23 @@
       seek(v, t0)
         .then(() => {
           v.requestVideoFrameCallback(cb);
-          v.playbackRate = 1;
+          v.playbackRate = Math.max(0.5, Math.min(2, speed));
           return v.play();
         })
         .catch((e) => finish(e));
     });
   }
 
-  async function captureBySeeking(v, t0, dur, fps, side, mode, corner, cropPos, onProgress, signal) {
-    const n = Math.max(1, Math.round(dur * fps));
-    const snap = makeSnapper(side, mode, corner, cropPos);
+  async function captureBySeeking(v, t0, srcDur, outDur, fps, side, style, onProgress, signal) {
+    const speed = srcDur / Math.max(0.05, outDur);
+    const n = Math.max(1, Math.round(outDur * fps));
+    const snap = makeSnapper(side, style);
     const maxT = Math.max(0, v.duration - 0.001);
     const slots = [];
     for (let i = 0; i < n; i++) {
       checkAbort(signal);
       // Sample mid-interval so Chromium returns the exact intended frame instead of the prior boundary frame.
-      await seek(v, Math.min(t0 + (i + 0.5) / fps, maxT));
+      await seek(v, Math.min(t0 + ((i + 0.5) / fps) * speed, maxT));
       const s = snap(v);
       s.used = true;
       slots.push(s);
@@ -371,7 +644,7 @@
     return { slots, presented: n };
   }
 
-  async function captureFrames(file, start, dur, fps, side, mode, corner, cropPos, onProgress, signal, method = "seek") {
+  async function captureFrames(file, start, srcDur, outDur, fps, side, style, onProgress, signal, method = "seek") {
     const t0 = performance.now();
     let v = await loadVideo(file);
     try {
@@ -384,8 +657,8 @@
         try {
           res =
             usedMethod === "seek"
-              ? await captureBySeeking(v, offset + start, dur, fps, side, mode, corner, cropPos, onProgress, signal)
-              : await captureByPlayback(v, offset + start, dur, fps, side, mode, corner, cropPos, onProgress, signal);
+              ? await captureBySeeking(v, offset + start, srcDur, outDur, fps, side, style, onProgress, signal)
+              : await captureByPlayback(v, offset + start, srcDur, outDur, fps, side, style, onProgress, signal);
           break;
         } catch (e) {
           if ((e && e.name === "AbortError") || i === methods.length - 1) throw e;
@@ -510,7 +783,7 @@
     }
   }
 
-  async function captureAnimation(file, start, dur, fps, side, mode, corner, cropPos, onProgress, signal) {
+  async function captureAnimation(file, start, srcDur, outDur, fps, side, style, onProgress, signal) {
     const t0 = performance.now();
     const info = await probeAnimation(file);
     const ends = [];
@@ -520,17 +793,18 @@
       ends.push(acc);
     }
     const total = acc || 1;
+    const speed = srcDur / Math.max(0.05, outDur);
     const startMs = Math.max(0, (start || 0) * 1000);
-    const n = Math.max(1, Math.round(dur * fps));
+    const n = Math.max(1, Math.round(outDur * fps));
     const want = [];
     for (let i = 0; i < n; i++) {
-      const t = (startMs + ((i + 0.5) * 1000) / fps) % total;
+      const t = (startMs + (((i + 0.5) * 1000) / fps) * speed) % total;
       let k = 0;
       while (k < ends.length - 1 && ends[k] <= t) k++;
       want.push(k);
     }
     const needed = [...new Set(want)].sort((a, b) => a - b);
-    const snap = makeSnapper(side, mode, corner, cropPos);
+    const snap = makeSnapper(side, style);
     const byIndex = new Map();
     const dec = await openDecoder(file);
     try {
@@ -579,10 +853,10 @@
     return out;
   }
 
-  async function captureImage(file, side, mode, corner, cropPos = "center") {
+  async function captureImage(file, side, style) {
     const bmp = await createImageBitmap(file);
     try {
-      const s = makeSnapper(side, mode, corner, cropPos)(bmp);
+      const s = makeSnapper(side, style)(bmp);
       return { bmp: await s.bmpPromise, fp: s.fp };
     } finally {
       bmp.close();
@@ -760,7 +1034,8 @@
     return 0;
   }
 
-  async function encodeWebp(an, side, fps, exifMeta, { onProgress, signal, syncMs = 0, still = false }) {
+  async function encodeWebp(an, side, fps, exifMeta, { onProgress, signal, syncMs = 0, still = false, maxBytes = MAX_STICKER_BYTES }) {
+    const targetMax = Math.max(100_000, Math.min(MAX_STICKER_BYTES, +maxBytes || MAX_STICKER_BYTES));
     const { frames, dur, captureFps } = an;
     const canvas = new OffscreenCanvas(side, side);
     const ctx = canvas.getContext("2d");
@@ -771,15 +1046,14 @@
     if (qCandidates[qCandidates.length - 1] > Q_MIN) qCandidates.push(Q_MIN);
     if (qCandidates[qCandidates.length - 1] > Q_FLOOR) qCandidates.push(Q_FLOOR);
 
-    // Jump directly near the predicted fitting quality if the sample estimator shows qStart is well over 1 MB.
+    // Jump directly near the predicted fitting quality if the sample estimator shows qStart is well over targetMax.
     let startIdx = 0;
     if (an.sampleBytes && an.distinct && an.distinct[fps]) {
       const nDistinct = an.distinct[fps];
       const estAt = (q) => (sampleAvg(an, side, q) + 32) * nDistinct + 400;
-      if (estAt(qCandidates[0]) > MAX_STICKER_BYTES * 1.06) {
+      if (estAt(qCandidates[0]) > targetMax * 1.06) {
         for (let i = 1; i < qCandidates.length; i++) {
-          if (estAt(qCandidates[i]) <= MAX_STICKER_BYTES * 0.96) {
-            // Try one step higher first so we don't needlessly under-shoot quality.
+          if (estAt(qCandidates[i]) <= targetMax * 0.96) {
             startIdx = Math.max(0, i - 1);
             break;
           }
@@ -796,7 +1070,7 @@
         const prevAvg = sampleAvg(an, side, best.q);
         const nextAvg = sampleAvg(an, side, q);
         const ratio = prevAvg > 0 ? nextAvg / prevAvg : 0;
-        if (ratio > 0 && best.bytes.length * ratio > MAX_STICKER_BYTES * 0.99) {
+        if (ratio > 0 && best.bytes.length * ratio > targetMax * 0.99) {
           attempts.push({ q, skipped: true, predicted: Math.round(best.bytes.length * ratio) });
           continue;
         }
@@ -838,10 +1112,10 @@
         : buildAnimatedWebp(out, exifWhatsApp(exifMeta), side);
       attempts.push({ q, bytes: bytes.length, frames: out.length });
       best = { bytes, side, fps, q, frames: out.length };
-      if (bytes.length <= MAX_STICKER_BYTES) break;
+      if (bytes.length <= targetMax) break;
     }
 
-    log("info", "webp:encode", { side, fps, attempts });
+    log("info", "webp:encode", { side, fps, targetMax, attempts });
     if (!best || best.bytes.length > MAX_STICKER_BYTES) {
       throw new Error(
         `Sticker exceeds WhatsApp's 1 MB limit even at minimum quality (${Math.round(
@@ -957,7 +1231,7 @@
     return { duration: d.duration, channels: d.numberOfChannels, peaks, peakMax: max, hasAudio: max > 0.0004 };
   }
 
-  async function extractAudio(file, start, dur, { fadeMs = 0, gain = 1, normalize = false, signal } = {}) {
+  async function extractAudio(file, start, dur, { fadeMs = 0, gain = 1, normalize = false, speed = 1, signal } = {}) {
     let decoded;
     let sliceStart = start;
     try {
@@ -978,13 +1252,18 @@
         )} s).`
       );
     }
-    const effectiveDur = Math.min(dur, Math.max(0.05, decoded.duration - sliceStart));
-    const len = Math.max(1, Math.round(dur * SAMPLE_RATE));
+    const rate = Math.max(0.5, Math.min(2, Number(speed) || 1));
+    const availSrc = Math.max(0.05, decoded.duration - sliceStart);
+    const effectiveSrcDur = Math.min(dur, availSrc);
+    const outDur = Math.max(0.05, dur / rate);
+    const len = Math.max(1, Math.round(outDur * SAMPLE_RATE));
     const octx = new OfflineAudioContext(1, len, SAMPLE_RATE);
     const src = octx.createBufferSource();
     src.buffer = decoded;
+    src.playbackRate.value = rate;
     src.connect(octx.destination); // Downmix cleanly to mono
-    src.start(0, sliceStart, effectiveDur);
+    if (dur <= availSrc + 0.005) src.start(0, sliceStart);
+    else src.start(0, sliceStart, effectiveSrcDur);
     const rendered = await octx.startRendering();
     const pcm = rendered.getChannelData(0);
 
@@ -1270,6 +1549,54 @@
     return new Blob([concat([riff, body])], { type: "image/webp" });
   }
 
+  function pickQualityCell(an, { preset = "auto", side = 512, fps = 20, maxBytes = MAX_STICKER_BYTES } = {}) {
+    if (!an || !an.cells || !an.cells.length) return null;
+    if (an.visual && an.visual.kind === "image") return an.cells[0];
+    const limit = Math.max(100_000, Math.min(MAX_STICKER_BYTES, +maxBytes || MAX_STICKER_BYTES));
+    const safeLimit = Math.round(limit * 0.91);
+    const usable = [];
+    for (const c of an.cells) {
+      if (c.state === "out" || c.est == null) continue;
+      const st = c.est <= safeLimit ? "ok" : c.estMin <= safeLimit ? "low" : "no";
+      if (st !== "no") usable.push({ ...c, state: st });
+    }
+    if (!usable.length) return null;
+    const ok = usable.filter((c) => c.state === "ok");
+    const pool = ok.length ? ok : usable;
+
+    if (preset === "max-res") {
+      return [...pool].sort((a, b) => b.side - a.side || b.fps - a.fps)[0];
+    }
+    if (preset === "max-fps") {
+      return [...pool].sort((a, b) => b.fps - a.fps || b.side - a.side)[0];
+    }
+    if (preset === "balanced") {
+      const bal = pool.filter((c) => c.side <= 384 && c.fps <= 20).sort((a, b) => b.side - a.side || b.fps - a.fps)[0];
+      if (bal) return bal;
+    }
+    if (preset === "compact") {
+      const small =
+        pool
+          .filter((c) => c.est <= Math.min(safeLimit, 280_000) && c.side >= 192 && c.side <= 320 && c.fps >= 12 && c.fps <= 20)
+          .sort((a, b) => b.score - a.score)[0] ||
+        pool.filter((c) => c.side >= 192).sort((a, b) => a.est - b.est)[0] ||
+        [...pool].sort((a, b) => a.est - b.est)[0];
+      if (small) return small;
+    }
+    if (preset === "custom") {
+      const wantS = +side || 512;
+      const wantF = +fps || 20;
+      const exact = usable.find((c) => c.side === wantS && c.fps === wantF);
+      if (exact) return exact;
+      const under = usable
+        .filter((c) => c.side <= wantS && c.fps <= wantF)
+        .sort((a, b) => b.side - a.side || b.fps - a.fps)[0];
+      if (under) return under;
+      return [...usable].sort((a, b) => Math.abs(a.side - wantS) + Math.abs(a.fps - wantF) * 8 - (Math.abs(b.side - wantS) + Math.abs(b.fps - wantF) * 8))[0];
+    }
+    return [...pool].sort((a, b) => b.score - a.score)[0];
+  }
+
   // ---------------------------------------------------------------- Public API
   // Step 1: Capture visual frames once and estimate size across all resolution x FPS combinations.
   async function analyze({
@@ -1279,6 +1606,9 @@
     mode = "fit",
     corner = "square",
     cropPos = "center",
+    style = null,
+    speed = 1,
+    loopMode = "normal",
     visual,
     audio,
     fit = "loop",
@@ -1287,26 +1617,46 @@
   }) {
     if (!visual) visual = { kind: "video", file, start, dur: duration };
     if (!audio) audio = { file: visual.file, start: visual.start, dur: visual.dur };
+    const st = normalizeStyle(style || { mode, corner, cropPos }, corner, cropPos);
+    const vSpeed = Math.max(0.5, Math.min(2, +(visual.speed || speed || 1)));
+    const aSpeed = Math.max(0.5, Math.min(2, +(audio.speed || (audio.file === visual.file ? vSpeed : 1))));
     const prog = onProgress || (() => {});
     const t0 = performance.now();
-    const vDur = visual.kind === "image" ? audio.dur : visual.dur;
-    const dur = visual.kind === "image" || fit !== "independent" ? audio.dur : vDur;
-    const capDur = fit === "stretch" ? vDur : Math.min(vDur, dur);
-    const base = { file: visual.file, start: visual.start || 0, visual, audio, fit, dur, vDur, mode, corner, cropPos };
+    const vSrcDur = visual.kind === "image" ? audio.dur : visual.dur;
+    const audioOutDur = Math.max(0.05, audio.dur / aSpeed);
+    const vOutDur = visual.kind === "image" ? audioOutDur : Math.max(0.05, vSrcDur / vSpeed);
+    const dur = visual.kind === "image" || fit !== "independent" ? audioOutDur : vOutDur;
+    const capOutDur = fit === "stretch" ? vOutDur : Math.min(vOutDur, dur);
+    const capSrcDur = capOutDur * vSpeed;
+    const base = {
+      file: visual.file,
+      start: visual.start || 0,
+      visual,
+      audio,
+      fit,
+      dur,
+      vDur: vOutDur,
+      audioOutDur,
+      vSpeed,
+      aSpeed,
+      loopMode,
+      style: st,
+      mode: st.mode,
+      corner: st.corner,
+      cropPos: st.cropPos,
+    };
 
     if (visual.kind === "image") {
       log("info", "analyze:params", {
         kind: "image",
         file: visual.file.name,
         bytes: visual.file.size,
-        audioDuration: audio.dur,
-        mode,
-        corner,
-        cropPos,
+        audioDuration: audioOutDur,
+        style: st,
       });
       prog("Preparing image…", 0.35);
-      const f = await captureImage(visual.file, SIDE, mode, corner, cropPos);
-      const cells = SIDES.map((side) => ({ side, fps: 1, state: "ok", score: side }));
+      const f = await captureImage(visual.file, SIDE, st);
+      const cells = SIDES.map((side) => ({ side, fps: 1, est: 40_000, estMin: 15_000, state: "ok", score: side }));
       const an = {
         ...base,
         frames: [f],
@@ -1321,33 +1671,45 @@
       return an;
     }
 
-    const captureFps = captureFpsFor(Math.max(dur, capDur));
-    const slots = Math.max(1, Math.ceil(capDur * captureFps));
+    const captureFps = captureFpsFor(Math.max(dur, capOutDur));
+    const slots = Math.max(1, Math.ceil(capOutDur * captureFps));
     const captureSide = Math.max(64, Math.min(SIDE, Math.floor(Math.sqrt(CAPTURE_MEM_BYTES / (4 * slots)))));
     log("info", "analyze:params", {
       kind: visual.kind,
       file: visual.file.name,
       bytes: visual.file.size,
       start: visual.start || 0,
-      visualDuration: vDur,
+      visualDuration: vOutDur,
       separateAudio: audio.file !== visual.file,
-      audioDuration: audio.dur,
+      audioDuration: audioOutDur,
       fit,
       stickerDuration: dur,
-      mode,
-      corner,
-      cropPos,
+      vSpeed,
+      aSpeed,
+      loopMode,
+      style: st,
       captureFps,
       captureSide,
     });
 
     const capProg = (t, f) => prog(t, f * 0.78);
-    const captured =
+    let captured =
       visual.kind === "gif"
-        ? await captureAnimation(visual.file, visual.start || 0, capDur, captureFps, captureSide, mode, corner, cropPos, capProg, signal)
-        : await captureFrames(visual.file, visual.start || 0, capDur, captureFps, captureSide, mode, corner, cropPos, capProg, signal);
+        ? await captureAnimation(visual.file, visual.start || 0, capSrcDur, capOutDur, captureFps, captureSide, st, capProg, signal)
+        : await captureFrames(visual.file, visual.start || 0, capSrcDur, capOutDur, captureFps, captureSide, st, capProg, signal);
 
-    const frames = fitTimeline(captured, capDur, dur, captureFps, fit);
+    let effCapDur = capOutDur;
+    if (loopMode === "reverse" && captured.length > 1) {
+      captured = captured.slice().reverse();
+    } else if (loopMode === "pingpong" && captured.length > 2) {
+      const bounce = captured.concat(captured.slice(1, -1).reverse());
+      if (fit === "loop" && audio.file !== visual.file && capOutDur * 1.6 <= dur) {
+        effCapDur = capOutDur * (bounce.length / captured.length);
+      }
+      captured = bounce;
+    }
+
+    const frames = fitTimeline(captured, effCapDur, dur, captureFps, fit);
     const sides = SIDES.filter((x) => x <= captureSide);
     const fpsList = FPS_LIST.filter((x) => x <= captureFps);
 
@@ -1460,12 +1822,14 @@
   // Encode Ogg/Opus payload with automatic 1 MB bitrate scaling and playback verification.
   async function buildAudioPayload(A, { separate = false, audioOpts = {}, onProgress, signal } = {}) {
     const prog = onProgress || (() => {});
+    const speed = Math.max(0.5, Math.min(2, +(A.speed || audioOpts.speed || 1)));
+    const outDur = Math.max(0.05, A.dur / speed);
     const desiredBps = audioOpts.targetKbps ? Math.max(16000, Math.min(64000, audioOpts.targetKbps * 1000)) : 48000;
-    const maxSafeBps = Math.floor((0.90 * MAX_AUDIO_BYTES * 8) / Math.max(0.1, A.dur));
+    const maxSafeBps = Math.floor((0.90 * MAX_AUDIO_BYTES * 8) / Math.max(0.1, outDur));
     const bitrate = Math.max(12000, Math.min(desiredBps, maxSafeBps));
-    if ((bitrate / 8) * A.dur > 0.97 * MAX_AUDIO_BYTES) {
+    if ((bitrate / 8) * outDur > 0.97 * MAX_AUDIO_BYTES) {
       const maxMin = Math.floor((0.9 * MAX_AUDIO_BYTES * 8) / 12000 / 60);
-      throw new Error(`At ${Math.round(A.dur)} s, audio exceeds WhatsApp's 1 MB limit (max ~${maxMin} min).`);
+      throw new Error(`At ${Math.round(outDur)} s, audio exceeds WhatsApp's 1 MB limit (max ~${maxMin} min).`);
     }
 
     prog("Processing audio…", 0.04);
@@ -1475,6 +1839,7 @@
       fadeMs,
       gain: audioOpts.gain != null ? +audioOpts.gain : 1,
       normalize: !!audioOpts.normalize,
+      speed,
       signal,
     });
     checkAbort(signal);
@@ -1503,14 +1868,14 @@
       soundSha256: soundSha,
     });
     if (!oggCheck.ok) throw new Error("Generated Ogg/Opus audio failed verification: " + oggCheck.error);
-    return { ogg, soundSha, audioKbps: Math.round((config.bitrate || bitrate) / 1000) };
+    return { ogg, soundSha, audioKbps: Math.round((config.bitrate || bitrate) / 1000), outDur };
   }
 
   // Fast path: re-encode only audio and update WebP EXIF sound-sha256 without re-encoding video frames.
   async function replaceAudio(prevResult, audio, { separate = false, audioOpts = {}, packName = "", publisher = "", emojis = ["🔊"], onProgress, signal } = {}) {
     const t0 = performance.now();
     const prog = onProgress || (() => {});
-    const { ogg, soundSha, audioKbps } = await buildAudioPayload(audio, {
+    const { ogg, soundSha, audioKbps, outDur } = await buildAudioPayload(audio, {
       separate,
       audioOpts,
       onProgress: (t, f) => prog(t, f * 4),
@@ -1520,8 +1885,8 @@
     const webp = await retagWebp(prevResult.webp, { packName, publisher, emojis, soundSha });
     const info = {
       ...prevResult.info,
-      audioDuration: audio.dur,
-      audioSeconds: Math.max(1, Math.round(audio.dur)),
+      audioDuration: outDur,
+      audioSeconds: Math.max(1, Math.round(outDur)),
       webpBytes: webp.size,
       oggBytes: ogg.length,
       audioKbps,
@@ -1532,7 +1897,7 @@
       totalMs: Math.round(performance.now() - t0),
     };
     log("info", "create:audio-only-update", info);
-    prog("Ready", 1);
+    prog("Done", 1);
     return { webp, ogg: new Blob([ogg], { type: "audio/ogg; codecs=opus" }), info };
   }
 
@@ -1542,6 +1907,7 @@
     {
       side,
       fps,
+      maxBytes = MAX_STICKER_BYTES,
       syncMs = 0,
       still = false,
       audio = null,
@@ -1560,8 +1926,11 @@
     const t0 = performance.now();
     const { dur } = an;
     const A = audio || an.audio;
+    const effSpeed = Math.max(0.5, Math.min(2, +(A.speed || audioOpts.speed || an.aSpeed || 1)));
+    const aOutDur = Math.max(0.05, A.dur / effSpeed);
     if (an.visual.kind === "image" || an.fit !== "independent") {
-      if (Math.abs(A.dur - an.audio.dur) > 0.005) {
+      const expectDur = an.audioOutDur != null ? an.audioOutDur : an.audio.dur;
+      if (Math.abs(aOutDur - expectDur) > 0.01) {
         throw new Error("Audio duration changed; re-analyze options to update visual timing.");
       }
     }
@@ -1569,21 +1938,25 @@
     log("info", "create:params", {
       side,
       fps,
+      maxBytes,
       syncMs,
       still,
       estimatedBytes: cell && cell.est,
       state: cell && cell.state,
     });
 
-    const { ogg, soundSha, audioKbps } = await buildAudioPayload(A, {
-      separate: A.file !== an.visual.file,
-      audioOpts,
-      onProgress: prog,
-      signal,
-    });
+    const { ogg, soundSha, audioKbps, outDur } = await buildAudioPayload(
+      { ...A, speed: effSpeed },
+      {
+        separate: A.file !== an.visual.file,
+        audioOpts,
+        onProgress: prog,
+        signal,
+      }
+    );
 
     const exifMeta = await stickerMeta({ packName, publisher, emojis, soundSha });
-    const w = await encodeWebp(an, side, fps, exifMeta, { onProgress: prog, signal, syncMs, still });
+    const w = await encodeWebp(an, side, fps, exifMeta, { onProgress: prog, signal, syncMs, still, maxBytes });
     const info = {
       kind: an.visual.kind,
       fit: an.fit,
@@ -1591,8 +1964,8 @@
       corner: an.corner,
       cropPos: an.cropPos || "center",
       duration: dur,
-      audioDuration: A.dur,
-      audioSeconds: Math.max(1, Math.round(A.dur)),
+      audioDuration: outDur,
+      audioSeconds: Math.max(1, Math.round(outDur)),
       fps: an.visual.kind === "image" ? null : w.fps,
       quality: w.q,
       side: w.side,
@@ -1610,7 +1983,7 @@
       totalMs: Math.round(performance.now() - t0),
     };
     log("info", "create:result", info);
-    prog("Ready", 1);
+    prog("Done", 1);
     return {
       webp: new Blob([w.bytes], { type: "image/webp" }),
       ogg: new Blob([ogg], { type: "audio/ogg; codecs=opus" }),
@@ -1625,6 +1998,11 @@
     mode = "fit",
     corner = "square",
     cropPos = "center",
+    style = null,
+    speed = 1,
+    loopMode = "normal",
+    preset = "auto",
+    maxBytes = MAX_STICKER_BYTES,
     visual,
     audio,
     audioOpts = {},
@@ -1639,19 +2017,35 @@
     onProgress,
     signal,
   }) {
-    const an = await analyze({ file, start, duration, mode, corner, cropPos, visual, audio, fit, onProgress, signal });
+    const an = await analyze({
+      file,
+      start,
+      duration,
+      mode,
+      corner,
+      cropPos,
+      style,
+      speed,
+      loopMode,
+      visual,
+      audio,
+      fit,
+      onProgress,
+      signal,
+    });
     try {
-      let c = an.auto;
-      if (side !== "auto" || fps !== "auto") {
-        const ok = an.cells.filter(
-          (x) => (side === "auto" || x.side === +side) && (fps === "auto" || x.fps === +fps) && x.state !== "no" && x.state !== "out"
-        );
-        c = ok.sort((x, y) => y.score - x.score)[0];
-      }
-      if (!c) throw new Error("No resolution/FPS combination fits within 1 MB for this clip length.");
+      const effPreset = side !== "auto" || fps !== "auto" ? "custom" : preset;
+      const c = pickQualityCell(an, {
+        preset: effPreset,
+        side: side === "auto" ? 512 : +side,
+        fps: fps === "auto" ? 20 : +fps,
+        maxBytes,
+      });
+      if (!c) throw new Error("No resolution/FPS combination fits within the size limit for this clip length.");
       const r = await create(an, {
         side: c.side,
         fps: c.fps,
+        maxBytes,
         syncMs,
         still,
         audioOpts,
@@ -1707,6 +2101,10 @@
   WAAS.parseEmojis = parseEmojis;
   WAAS.capabilities = capabilities;
   WAAS.analyze = analyze;
+  WAAS.pickQualityCell = pickQualityCell;
+  WAAS.drawStickerFrame = drawStickerFrame;
+  WAAS.createFrameScratch = createFrameScratch;
+  WAAS.normalizeStyle = normalizeStyle;
   WAAS.retagWebp = retagWebp;
   WAAS.replaceAudio = replaceAudio;
   WAAS.create = create;
